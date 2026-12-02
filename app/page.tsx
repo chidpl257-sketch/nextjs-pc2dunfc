@@ -322,7 +322,7 @@ export default function Home() {
     setMessage('');
     setErrorMessage('');
     try {
-      // Atomic server-side start validates four unique characters, seeds room content,
+      // Atomic server-side start validates three unique characters, seeds room content,
       // creates player progress, activates Act 1 and releases its starting material.
       const { error } = await supabase.rpc('start_room', { p_room_id: lobby.room_id });
       if (error) throw error;
@@ -537,9 +537,9 @@ export default function Home() {
                   <div>
                     <p className="eyebrow">BẢNG ĐIỀU KHIỂN QUẢN TRÒ</p>
                     <h3>{lobby.status === 'lobby' ? 'Mọi người đã sẵn sàng?' : 'Game đã được bắt đầu'}</h3>
-                    <p className="muted">Bắt đầu sẽ kiểm tra đủ bốn nhân vật, khởi tạo Hồi 1 và mở bảng điều khiển quản trò.</p>
+                    <p className="muted">Bắt đầu yêu cầu đúng 3 người chơi, mỗi người chọn một nhân vật khác nhau. Hồi 1 sẽ được khởi tạo sau đó.</p>
                   </div>
-                  <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby' || lobby.members.filter((m) => m.role === 'player').length !== 4 || lobby.members.filter((m) => m.role === 'player' && m.character_key).length !== 4 || new Set(lobby.members.filter((m) => m.role === 'player').map((m) => m.character_key)).size !== 4}>
+                  <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby' || lobby.members.filter((m) => m.role === 'player').length !== 3 || lobby.members.filter((m) => m.role === 'player' && m.character_key).length !== 3 || new Set(lobby.members.filter((m) => m.role === 'player').map((m) => m.character_key)).size !== 3}>
                     {busy ? 'Đang xử lý…' : lobby.status === 'lobby' ? 'Bắt đầu Gia Phả Máu' : 'Đã bắt đầu'}
                   </button>
                 </div>

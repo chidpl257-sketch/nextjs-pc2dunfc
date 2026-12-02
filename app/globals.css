@@ -140,3 +140,27 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .google-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#4285f4;font:700 17px Arial,sans-serif}
 .auth-divider{display:flex;align-items:center;gap:12px;max-width:500px;margin:0 0 15px;color:#9f9188;font-size:11px}
 .auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#493238}
+
+
+.story-hub{margin:4px 0 20px;padding:20px;border:1px solid #876447;border-radius:14px;background:linear-gradient(145deg,#2b201d,#191416);box-shadow:0 12px 32px #0003}
+.story-topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.story-chip{font-size:9px;letter-spacing:.12em;padding:6px 9px;border:1px solid #6c5942;border-radius:30px;color:#e5c58e}
+.story-hub h2{font:26px Georgia,serif;margin:7px 0 16px;color:#f0dfc7}
+.story-tabs{display:flex;gap:8px;border-bottom:1px solid #594348;margin-bottom:14px}
+.story-tabs button,.story-shortcuts button{border:1px solid #5c4540;background:#21191a;color:#cdbba6;padding:9px 13px;border-radius:8px 8px 0 0;cursor:pointer;font-size:12px}
+.story-tabs button.active{background:#b18d58;color:#17100e;border-color:#b18d58;font-weight:700}
+.story-copy p{font-size:13px;line-height:1.75;color:#d6c8b7}
+.story-copy blockquote{margin:14px 0;padding:13px 15px;border-left:3px solid #bd9862;background:#21191a;color:#e8c995;font:italic 16px/1.6 Georgia,serif}
+.story-copy strong{font-size:12px;color:#e8c995}
+.story-steps>.muted{margin-top:0}
+.story-step{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid #3b2b2e}
+.story-step span{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:#b18d58;color:#17100e;font-weight:800;font-size:11px}
+.story-step p{margin:2px 0;color:#e1d2c0;font-size:13px;line-height:1.5}
+.story-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.story-shortcuts button{border-radius:8px;background:#332326;color:#f0d8b4}
+.clue-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.clue-accordion summary::-webkit-details-marker{display:none}
+.clue-accordion summary span{font-size:10px;color:#c6a46a;white-space:nowrap}
+.clue-accordion[open] summary{margin-bottom:8px}
+.clue-accordion p{margin-top:8px}
+@media(max-width:680px){.story-hub{padding:15px}.story-topline{align-items:flex-start}.story-shortcuts{display:grid;grid-template-columns:1fr}.story-shortcuts button{width:100%}}

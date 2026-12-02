@@ -519,7 +519,7 @@ export default function Home() {
                               <span className="record-code">{item.mission_code} · CHẶNG {item.act}</span>
                               <h3>{item.title}</h3>
                               <p className="muted">{item.description}</p>
-                              <span className="mission-state">{item.status.replaceAll('_', ' ').toUpperCase()}</span>
+                              <span className="mission-state">{item.status.replace(/_/g, ' ').toUpperCase()}</span>
                             </article>
                           )) : <article className="workspace-card empty-state"><p className="eyebrow">NHIỆM VỤ CÁ NHÂN</p><h3>Chưa có nhiệm vụ</h3><p className="muted">Nhiệm vụ sẽ được mở theo tiến trình của ván chơi.</p></article>}
                         </div>

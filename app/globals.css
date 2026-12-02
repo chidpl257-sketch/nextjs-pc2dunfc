@@ -117,3 +117,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .verdict-panel textarea{resize:vertical;line-height:1.55}
 .verdict-locked{padding:9px 12px;border:1px solid #80633e;border-radius:8px;background:#30241c;color:#e8c995!important}
 @media(max-width:680px){.score-entry-grid{grid-template-columns:1fr 1fr}.score-entry-grid .score-note{grid-column:1 / -1}.score-entry-grid button{grid-column:1 / -1}}
+
+.mission-player-card{display:grid;gap:9px}
+.mission-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mission-status{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:11px;border:1px solid #665052;color:#e8d7ca}
+.status-available,.status-in_progress{border-color:#80633e;color:#e9c88f}
+.status-submitted{border-color:#8b7040;background:#30291e;color:#f0d49a}
+.status-completed{border-color:#47735a;color:#a9d6b3}
+.status-failed{border-color:#87504e;color:#e9aaa6}
+.status-locked{opacity:.7}
+.mission-action{justify-self:start}
+.mission-pending,.mission-award{margin:0;font-size:12px}
+.mission-award{color:#a9d6b3}
+.gm-mission-review{display:grid;gap:8px;padding:10px 0;border-top:1px solid #49383a}
+.gm-mission-review label{display:grid;gap:5px;font-size:12px}
+.gm-mission-review input{width:100%;border:1px solid #5a4143;background:#100d0e;color:#f4eadc;border-radius:8px;padding:9px;font:inherit}

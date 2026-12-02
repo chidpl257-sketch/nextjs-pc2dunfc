@@ -68,3 +68,19 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .spinner{width:16px;height:16px;border:2px solid #624b3b;border-top-color:#d2af75;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:680px){.shell{padding:34px 16px 52px}.panel{padding:19px}.panel-heading{flex-direction:column}.room-grid{grid-template-columns:1fr}.mode-switch{width:100%}.mode-switch button{flex:1}.lobby-code-card,.gm-controls{align-items:stretch;flex-direction:column}.lobby-meta-grid{grid-template-columns:1fr}.start-button{width:100%;min-width:0}.roster-heading{align-items:flex-start;flex-direction:column}.role-pill{font-size:8px;padding:5px 6px}}
+
+
+.character-select{display:block;width:min(100%,320px);margin-top:8px;border:1px solid #6e5547;border-radius:7px;background:#171113;color:#ead9c2;padding:8px 10px;font:inherit;font-size:12px}
+.workspace-section{margin-top:14px;padding:16px;border:1px solid #5a4143;border-radius:10px;background:#191416}
+.workspace-section h4{margin:0 0 10px;color:#e8c995;font:600 15px Georgia,serif}
+.workspace-section p{color:#d2c4b4;font-size:13px;line-height:1.65;margin:7px 0}
+.workspace-fact{padding:6px 0;border-bottom:1px solid #35272a}
+.private-dossier{border-color:#9a704c;background:linear-gradient(145deg,#2b1f1b,#1c1516)}
+.private-dossier h4:not(:first-child){margin-top:16px}
+.workspace-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.workspace-item{padding:11px 0;border-top:1px solid #3b2b2e}
+.workspace-item strong{display:block;color:#f0dfc7;font-size:12px;line-height:1.5}
+.workspace-item small{display:block;color:#b99d7e;font-size:10px;line-height:1.5;margin-top:5px}
+.workspace-item p{margin:6px 0 0;font-size:12px}
+.player-workspace{display:block}
+@media(max-width:680px){.workspace-grid{grid-template-columns:1fr}.character-select{width:100%}}

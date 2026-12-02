@@ -14,8 +14,18 @@ type LobbyMember = {
   id: string;
   display_name: string;
   role: 'gm' | 'player';
+  character_key: 'minh' | 'an' | 'diep' | 'chau' | null;
   joined_at: string;
 };
+
+const CHARACTER_OPTIONS = [
+  { key: 'minh', name: 'Nguyễn Hoàng Minh', index: '01' },
+  { key: 'an', name: 'Nguyễn Hoàng An', index: '02' },
+  { key: 'diep', name: 'Trần Ngọc Diệp', index: '03' },
+  { key: 'chau', name: 'Nguyễn Bảo Châu', index: '04' },
+] as const;
+
+type CharacterKey = (typeof CHARACTER_OPTIONS)[number]['key'];
 
 type LobbyData = {
   room_id: string;
@@ -92,7 +102,7 @@ export default function Home() {
           .maybeSingle(),
         supabase
           .from('room_members')
-          .select('id, display_name, role, joined_at')
+          .select('id, display_name, role, character_key, joined_at')
           .eq('room_id', activeRoomId)
           .order('joined_at', { ascending: true }),
       ]);
@@ -237,6 +247,29 @@ export default function Home() {
     }
   }
 
+  async function handleChooseCharacter(characterKey: CharacterKey) {
+    if (!lobby || lobby.my_role !== 'player' || lobby.status !== 'lobby') return;
+    setBusy(true);
+    setMessage('');
+    setErrorMessage('');
+    try {
+      const { data, error } = await supabase.rpc('select_own_character', {
+        p_room_id: lobby.room_id,
+        p_character_key: characterKey,
+      });
+      if (error) throw error;
+      const result = unwrapRpc<{ member_id: string; character_key: CharacterKey }>(data);
+      if (result.member_id !== lobby.my_member_id || result.character_key !== characterKey) {
+        throw new Error('Máy chủ chưa xác nhận lựa chọn nhân vật.');
+      }
+      setMessage('Đã chọn nhân vật. Lựa chọn được đồng bộ với phòng.');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Không thể chọn nhân vật.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleStartRoom() {
     if (!lobby || lobby.my_role !== 'gm' || !session) return;
     setBusy(true);
@@ -362,7 +395,7 @@ export default function Home() {
                     <div className="avatar-mark">{member.display_name.slice(0, 1).toUpperCase()}</div>
                     <div className="roster-person">
                       <strong>{member.display_name}{member.id === lobby.my_member_id ? ' (mày)' : ''}</strong>
-                      <span>Hồ sơ nhân vật sẽ được phân riêng sau khi GM bắt đầu chuẩn bị ván chơi.</span>
+                      <span>{member.character_key ? CHARACTER_OPTIONS.find((character) => character.key === member.character_key)?.name : 'Chưa chọn nhân vật'}</span>
                     </div>
                     <span className={`role-pill ${member.role === 'gm' ? 'gm-pill' : ''}`}>{member.role === 'gm' ? 'QUẢN TRÒ' : 'NGƯỜI CHƠI'}</span>
                   </div>
@@ -375,17 +408,40 @@ export default function Home() {
                   <div>
                     <p className="eyebrow">BẢNG ĐIỀU KHIỂN QUẢN TRÒ</p>
                     <h3>{lobby.status === 'lobby' ? 'Mọi người đã sẵn sàng?' : 'Game đã được bắt đầu'}</h3>
-                    <p className="muted">Bắt đầu sẽ khóa việc tham gia mới bằng mã phòng. Các công cụ điều khiển từng chặng sẽ được bổ sung ở phần tiếp theo.</p>
+                    <p className="muted">Người chơi tự chọn nhân vật. Chỉ bắt đầu được khi đủ 4 người và mỗi nhân vật được chọn đúng một lần.</p>
+                    <p className="roster-readiness">{lobby.members.filter((member) => member.role === 'player' && member.character_key).length}/4 nhân vật đã được chọn</p>
                   </div>
-                  <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby'}>
+                  <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby' || lobby.members.filter((member) => member.role === 'player' && member.character_key).length !== 4 || lobby.members.filter((member) => member.role === 'player').length !== 4}>
                     {busy ? 'Đang xử lý…' : lobby.status === 'lobby' ? 'Bắt đầu Gia Phả Máu' : 'Đã bắt đầu'}
                   </button>
                 </div>
               ) : (
                 <div className="player-waiting">
                   <p className="eyebrow">KHU VỰC NGƯỜI CHƠI</p>
-                  <h3>Đang chờ quản trò bắt đầu</h3>
-                  <p className="muted">Giữ cửa sổ này mở. Danh sách thành viên và trạng thái phòng sẽ tự cập nhật khoảng 4 giây một lần.</p>
+                  <h3>{lobby.status === 'lobby' ? 'Tự chọn nhân vật của mày' : 'Hồ sơ nhân vật'}</h3>
+                  <p className="muted">{lobby.status === 'lobby' ? 'Mỗi nhân vật chỉ có một người. Mày có thể đổi lựa chọn trước khi GM bắt đầu.' : 'Lựa chọn nhân vật đã được khóa khi game bắt đầu.'}</p>
+                  <div className="character-grid">
+                    {CHARACTER_OPTIONS.map((character) => {
+                      const chosenBy = lobby.members.find((member) => member.role === 'player' && member.character_key === character.key);
+                      const isMine = chosenBy?.id === lobby.my_member_id;
+                      const isTaken = Boolean(chosenBy && !isMine);
+                      return (
+                        <button
+                          type="button"
+                          key={character.key}
+                          className={`character-card ${isMine ? 'character-selected' : ''} ${isTaken ? 'character-taken' : ''}`}
+                          onClick={() => handleChooseCharacter(character.key)}
+                          disabled={busy || lobby.status !== 'lobby' || isTaken}
+                          aria-pressed={isMine}
+                        >
+                          <span className="character-index">HỒ SƠ {character.index}</span>
+                          <strong>{character.name}</strong>
+                          <span className="character-status">{isMine ? 'ĐÃ CHỌN · CỦA MÀY' : isTaken ? `ĐÃ CHỌN · ${chosenBy?.display_name}` : 'CÒN TRỐNG'}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="muted character-footnote">Danh sách lựa chọn và trạng thái được đồng bộ tự động trong phòng.</p>
                 </div>
               )}
               <p className="room-id-note">Room ID: {lobby.room_id}</p>

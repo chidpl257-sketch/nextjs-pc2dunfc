@@ -26,6 +26,17 @@ const CHARACTER_OPTIONS = [
 ] as const;
 
 type CharacterKey = (typeof CHARACTER_OPTIONS)[number]['key'];
+type PlayerWorkspace = {
+  room_id: string;
+  member_id: string;
+  character_key: CharacterKey;
+  room_status: 'lobby' | 'active' | 'paused' | 'finished';
+  current_act: number;
+  evidence: { id: string; evidence_code: string; title: string; act: number; content: Record<string, unknown>; acquired_at: string }[];
+  missions: { id: string; mission_code: string; title: string; act: number; mission_type: string; description: string; status: string; awarded_points: number; updated_at: string }[];
+};
+
+type WorkspaceTab = 'overview' | 'dossier' | 'evidence' | 'missions';
 
 type LobbyData = {
   room_id: string;
@@ -62,6 +73,10 @@ export default function Home() {
   const [activeMemberId, setActiveMemberId] = useState<string | null>(null);
   const [lobby, setLobby] = useState<LobbyData | null>(null);
   const [loadingLobby, setLoadingLobby] = useState(false);
+  const [workspace, setWorkspace] = useState<PlayerWorkspace | null>(null);
+  const [loadingWorkspace, setLoadingWorkspace] = useState(false);
+  const [workspaceError, setWorkspaceError] = useState('');
+  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('overview');
 
   useEffect(() => {
     let alive = true;
@@ -151,6 +166,34 @@ export default function Home() {
       window.clearInterval(timer);
     };
   }, [activeRoomId, activeMemberId, session, supabase]);
+
+  useEffect(() => {
+    if (!lobby || lobby.my_role !== 'player' || !lobby.my_member_id || lobby.status !== 'active') {
+      setWorkspace(null);
+      setWorkspaceError('');
+      return;
+    }
+    let alive = true;
+    setLoadingWorkspace(true);
+    setWorkspaceError('');
+    supabase.rpc('get_my_player_workspace', { p_room_id: lobby.room_id }).then(({ data, error }) => {
+      if (!alive) return;
+      if (error) {
+        setWorkspaceError(error.message);
+        setWorkspace(null);
+      } else {
+        const result = data as PlayerWorkspace;
+        if (result.member_id !== lobby.my_member_id || result.character_key !== lobby.members.find((m) => m.id === lobby.my_member_id)?.character_key) {
+          setWorkspaceError('Thông tin hồ sơ không khớp với nhân vật đã chọn trong phòng.');
+          setWorkspace(null);
+        } else {
+          setWorkspace(result);
+        }
+      }
+      setLoadingWorkspace(false);
+    });
+    return () => { alive = false; };
+  }, [lobby?.room_id, lobby?.my_role, lobby?.my_member_id, lobby?.status, lobby?.members, supabase]);
 
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -402,6 +445,91 @@ export default function Home() {
                 ))}
                 {lobby.members.length === 0 && <p className="muted">Chưa có thành viên nào trong phòng.</p>}
               </div>
+
+              {lobby.my_role === 'player' && lobby.status !== 'lobby' ? (
+                <section className="player-dashboard">
+                  {loadingWorkspace ? (
+                    <div className="workspace-loading"><span className="spinner" /> Đang mở hồ sơ nhân vật…</div>
+                  ) : workspaceError ? (
+                    <div className="error-message" role="alert">Không mở được hồ sơ: {workspaceError}</div>
+                  ) : workspace ? (
+                    <>
+                      <div className="workspace-hero">
+                        <div>
+                          <p className="eyebrow">HỒ SƠ CÁ NHÂN · QUYỀN TRUY CẬP RIÊNG</p>
+                          <p className="workspace-kicker">NHÂN VẬT {String(CHARACTER_OPTIONS.find((item) => item.key === workspace.character_key)?.index ?? '').padStart(2, '0')}</p>
+                          <h2>{CHARACTER_OPTIONS.find((item) => item.key === workspace.character_key)?.name}</h2>
+                          <p className="muted">Hồ sơ chỉ hiển thị với tài khoản được gán nhân vật này.</p>
+                        </div>
+                        <div className="act-seal"><span>CHẶNG</span><strong>{workspace.current_act}/5</strong></div>
+                      </div>
+                      <nav className="workspace-nav" aria-label="Các mục hồ sơ">
+                        {([
+                          ['overview', 'Tổng quan'],
+                          ['dossier', 'Hồ sơ'],
+                          ['evidence', 'Bằng chứng'],
+                          ['missions', 'Nhiệm vụ'],
+                        ] as [WorkspaceTab, string][]).map(([key, label]) => (
+                          <button key={key} className={workspaceTab === key ? 'workspace-tab active' : 'workspace-tab'} onClick={() => setWorkspaceTab(key)}>{label}</button>
+                        ))}
+                      </nav>
+                      {workspaceTab === 'overview' && (
+                        <div className="workspace-grid">
+                          <article className="workspace-card workspace-card-wide">
+                            <p className="eyebrow">TRẠNG THÁI HỒ SƠ</p>
+                            <h3>Hành trình điều tra</h3>
+                            <p className="muted">Mày đang ở chặng {workspace.current_act} trên tổng số 5 chặng. Các tài liệu sẽ xuất hiện khi quản trò mở khóa trong ván chơi.</p>
+                            <div className="act-progress">{[1,2,3,4,5].map((act) => <span key={act} className={act <= workspace.current_act ? 'act-dot reached' : 'act-dot'}>{act}</span>)}</div>
+                          </article>
+                          <article className="workspace-card">
+                            <p className="eyebrow">TÀI LIỆU ĐÃ NHẬN</p>
+                            <strong className="workspace-stat">{workspace.evidence.length}</strong>
+                            <span className="muted">Bằng chứng cá nhân</span>
+                          </article>
+                          <article className="workspace-card">
+                            <p className="eyebrow">CÔNG VIỆC CÁ NHÂN</p>
+                            <strong className="workspace-stat">{workspace.missions.length}</strong>
+                            <span className="muted">Nhiệm vụ được giao</span>
+                          </article>
+                        </div>
+                      )}
+                      {workspaceTab === 'dossier' && (
+                        <article className="workspace-card dossier-empty">
+                          <p className="eyebrow">TẬP HỒ SƠ NHÂN VẬT</p>
+                          <h3>Hồ sơ riêng</h3>
+                          <p className="muted">Phần tiểu sử, quan hệ, bí mật và mục tiêu sẽ được hiển thị tại đây khi nội dung nhân vật được đưa vào ngân hàng dữ liệu chính thức.</p>
+                          <span className="locked-note">ĐANG CHỜ NẠP NỘI DUNG HỒ SƠ</span>
+                        </article>
+                      )}
+                      {workspaceTab === 'evidence' && (
+                        <div className="workspace-records">
+                          {workspace.evidence.length ? workspace.evidence.map((item) => (
+                            <article className="workspace-card record-card" key={item.id}>
+                              <span className="record-code">{item.evidence_code} · CHẶNG {item.act}</span>
+                              <h3>{item.title}</h3>
+                              <p className="muted">{typeof item.content?.description === 'string' ? item.content.description : 'Tài liệu đã được cấp cho hồ sơ cá nhân.'}</p>
+                            </article>
+                          )) : <article className="workspace-card empty-state"><p className="eyebrow">KHO BẰNG CHỨNG</p><h3>Chưa có tài liệu</h3><p className="muted">Bằng chứng sẽ xuất hiện tại đây khi quản trò phát hành cho nhân vật.</p></article>}
+                        </div>
+                      )}
+                      {workspaceTab === 'missions' && (
+                        <div className="workspace-records">
+                          {workspace.missions.length ? workspace.missions.map((item) => (
+                            <article className="workspace-card record-card" key={item.id}>
+                              <span className="record-code">{item.mission_code} · CHẶNG {item.act}</span>
+                              <h3>{item.title}</h3>
+                              <p className="muted">{item.description}</p>
+                              <span className="mission-state">{item.status.replaceAll('_', ' ').toUpperCase()}</span>
+                            </article>
+                          )) : <article className="workspace-card empty-state"><p className="eyebrow">NHIỆM VỤ CÁ NHÂN</p><h3>Chưa có nhiệm vụ</h3><p className="muted">Nhiệm vụ sẽ được mở theo tiến trình của ván chơi.</p></article>}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="workspace-loading">Hồ sơ chưa sẵn sàng. Hãy chờ dữ liệu đồng bộ.</div>
+                  )}
+                </section>
+              ) : null}
 
               {lobby.my_role === 'gm' ? (
                 <div className="gm-controls">

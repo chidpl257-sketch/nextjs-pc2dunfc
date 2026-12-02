@@ -6,6 +6,7 @@ type DecisionState = {
   results: Array<{act:number;choice_key:string;vote_count:number;consequence:string}>;
   my_votes: Record<string,string>;
   counts: Record<string,Record<string,number>>;
+  branch_clues: Array<{act:number;title:string;text:string}>;
 };
 
 const CHAPTERS: Record<number, {title:string; intro:string; scene:string; goal:string; steps:string[]}> = {
@@ -44,6 +45,7 @@ export function PlayerStory({act,onJump,decisions,onDecision,busy}:{act:number;o
         <small>Số phiếu: {decision.options.map(o=>`${o.label}: ${counts[o.key]??0}`).join(' · ')}. Cần 3/4 phiếu cùng phương án để chốt.</small>
       </>}
     </section>}
+    {decisions.branch_clues.length>0&&<section className="decision-history"><p className="eyebrow">MANH MỐI MỞ RA TỪ LỰA CHỌN</p>{decisions.branch_clues.map(clue=><article key={clue.act}><strong>Hồi {clue.act} · {clue.title}</strong><p>{clue.text}</p></article>)}</section>}
     {decisions.results.filter(x=>x.act<act).length>0&&<section className="decision-history"><p className="eyebrow">HẬU QUẢ ĐÃ TÍCH LŨY</p>{decisions.results.filter(x=>x.act<act).map(item=><article key={item.act}><strong>Hồi {item.act}: {LABELS[item.choice_key]??item.choice_key}</strong><p>{item.consequence}</p></article>)}</section>}
   </section>;
 }

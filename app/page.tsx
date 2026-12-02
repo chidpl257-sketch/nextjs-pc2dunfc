@@ -186,6 +186,22 @@ export default function Home() {
     const timer = window.setInterval(refreshWorkspace, 5000);
     return () => { alive = false; window.clearInterval(timer); };
   }, [lobby?.room_id, lobby?.status, lobby?.my_role, supabase]);
+  async function handleGoogleSignIn() {
+    setBusy(true);
+    setMessage('');
+    setErrorMessage('');
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      });
+      if (error) throw error;
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Không thể đăng nhập bằng Google.');
+      setBusy(false);
+    }
+  }
+
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -439,6 +455,11 @@ export default function Home() {
               <button className={mode === 'signup' ? 'selected' : ''} onClick={() => { setMode('signup'); setMessage(''); setErrorMessage(''); }}>Đăng ký</button>
             </div>
           </div>
+          <button className="google-button" type="button" onClick={handleGoogleSignIn} disabled={busy}>
+            <span className="google-mark" aria-hidden="true">G</span>
+            {busy ? 'Đang chuyển đến Google…' : 'Tiếp tục với Google'}
+          </button>
+          <div className="auth-divider"><span>hoặc đăng nhập bằng email</span></div>
           <form onSubmit={handleAuth} className="form-grid">
             <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required placeholder="email@example.com" /></label>
             <label>Mật khẩu<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={6} required placeholder="Ít nhất 6 ký tự" /></label>

@@ -29,7 +29,7 @@ type PlayerWorkspace = {
     public_profile: { public?: string; facts?: [string, string][]; public_facts?: string[] };
     private_profile: { goal?: string; secret?: string };
   };
-  evidence: Array<{ id: string; evidence_code: string; title: string; act: number; content: { description?: string; location?: string; hint?: string } }>;
+  evidence: Array<{ id: string; evidence_code: string; title: string; act: number; visibility?: string; is_shared?: boolean; content: { description?: string; location?: string; hint?: string } }>;
   witness_statements: Array<{ id: string; code: string; title: string; speaker: string; speaker_role: string; time?: string; text: string }>;
   missions: Array<{ id: string; player_mission_id: string; mission_code: string; title: string; act: number; mission_type: string; description: string; status: string; awarded_points: number; max_points: number }>;
 };
@@ -375,6 +375,24 @@ export default function Home() {
     }
   }
 
+  async function handleShareEvidence(evidenceId: string) {
+    if (!lobby) return;
+    setBusy(true); setMessage(''); setErrorMessage('');
+    try {
+      const { error } = await supabase.rpc('share_player_evidence', {
+        p_room_id: lobby.room_id,
+        p_evidence_id: evidenceId,
+      });
+      if (error) throw error;
+      const { data, error: workspaceError } = await supabase.rpc('get_my_player_workspace', { p_room_id: lobby.room_id });
+      if (workspaceError) throw workspaceError;
+      setPlayerWorkspace(data as PlayerWorkspace);
+      setMessage('Đã công khai vật chứng cho cả nhóm. Những người chơi khác sẽ thấy nó trong hồ sơ chung.');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Không thể công khai vật chứng.');
+    } finally { setBusy(false); }
+  }
+
   async function handlePlayerMissionAction(playerMissionId: string, nextStatus: 'in_progress' | 'submitted') {
     if (!lobby || lobby.my_role !== 'player') return;
     setBusy(true);
@@ -611,7 +629,7 @@ export default function Home() {
                       <section className="workspace-section private-dossier"><h4>Mục tiêu riêng</h4><p>{playerWorkspace.profile.private_profile?.goal}</p><h4>Bí mật nhân vật</h4><p>{playerWorkspace.profile.private_profile?.secret}</p></section>
                       <div className="workspace-grid">
                         <section className="workspace-section evidence-library" id="player-evidence"><h4>Vật chứng ({playerWorkspace.evidence?.length ?? 0})</h4><p className="section-intro">Mỗi vật chứng là một mảnh ghép. Đừng nhầm thứ được nhìn thấy với điều đã được chứng minh.</p>
-                          {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <details className="workspace-item clue-accordion evidence-card" key={item.id}><summary><span className="evidence-thumb"><i>{item.evidence_code.slice(0,1)}</i></span><span className="evidence-card-copy"><strong>{item.evidence_code} · {item.title}</strong><small>HỒ SƠ VẬT CHỨNG · HỒI {item.act}</small></span><span className="evidence-open">Mở ▾</span></summary><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}</details>) : <p className="muted">Chưa nhận được vật chứng.</p>}
+                          {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <details className="workspace-item clue-accordion evidence-card" key={item.id}><summary><span className="evidence-thumb"><i>{item.evidence_code.slice(0,1)}</i></span><span className="evidence-card-copy"><strong>{item.evidence_code} · {item.title}</strong><small>{item.visibility === 'assigned' ? (item.is_shared ? 'ĐÃ CÔNG KHAI CHO CẢ NHÓM' : 'VẬT CHỨNG RIÊNG · CHỈ BẠN THẤY') : 'VẬT CHỨNG CHUNG'} · HỒI {item.act}</small></span><span className="evidence-open">Mở ▾</span></summary><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}{item.visibility === 'assigned' && !item.is_shared && <button className="secondary-button reveal-evidence-button" disabled={busy} onClick={() => handleShareEvidence(item.id)}>Công khai vật chứng này cho nhóm</button>}</details>) : <p className="muted">Chưa nhận được vật chứng.</p>}
                         </section>
                         <section className="workspace-section witness-library" id="player-witnesses"><h4>Lời khai ({playerWorkspace.witness_statements?.length ?? 0})</h4><p className="section-intro">Lời khai có thể đúng một phần, sai một phần, hoặc bị giới hạn bởi điều người nói thực sự biết.</p>
                           {playerWorkspace.witness_statements?.length ? playerWorkspace.witness_statements.map((item) => <details className="workspace-item clue-accordion" key={item.id}><summary><strong>{item.code} · {item.title}</strong><span>Đọc lời khai ▾</span></summary><small>{item.speaker} · {item.speaker_role} · {item.time}</small><p>{item.text}</p></details>) : <p className="muted">Chưa có lời khai.</p>}

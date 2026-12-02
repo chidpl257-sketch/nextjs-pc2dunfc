@@ -77,6 +77,7 @@ export default function Home() {
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
   const [workspaceError, setWorkspaceError] = useState('');
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('overview');
+  const myCharacterKey = lobby?.members.find((member) => member.id === lobby.my_member_id)?.character_key ?? null;
 
   useEffect(() => {
     let alive = true;
@@ -183,7 +184,7 @@ export default function Home() {
         setWorkspace(null);
       } else {
         const result = data as PlayerWorkspace;
-        if (result.member_id !== lobby.my_member_id || result.character_key !== lobby.members.find((m) => m.id === lobby.my_member_id)?.character_key) {
+        if (result.member_id !== lobby.my_member_id || result.character_key !== myCharacterKey) {
           setWorkspaceError('Thông tin hồ sơ không khớp với nhân vật đã chọn trong phòng.');
           setWorkspace(null);
         } else {
@@ -193,7 +194,7 @@ export default function Home() {
       setLoadingWorkspace(false);
     });
     return () => { alive = false; };
-  }, [lobby?.room_id, lobby?.my_role, lobby?.my_member_id, lobby?.status, lobby?.members, supabase]);
+  }, [lobby?.room_id, lobby?.my_role, lobby?.my_member_id, lobby?.status, myCharacterKey, supabase]);
 
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

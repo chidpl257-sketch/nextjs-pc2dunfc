@@ -20,6 +20,20 @@ type LobbyMember = {
 };
 
 const CHARACTER_LABELS: Record<string, string> = { minh: 'Vũ Khải', an: 'Vũ Khang', diep: 'Lâm Yên', chau: 'Vũ Lam' };
+const CHARACTER_PORTRAITS: Record<string,string> = { minh: 'khai', an: 'khang', diep: 'yen', chau: 'lam' };
+const NPC_PORTRAITS: Record<string,string> = {
+  'Bùi Ngọc Hòa':'hoa','Đặng Quốc Hòa':'tang','Đặng Thị Mận':'man','Đỗ Văn Tấn':'tan',
+  'Hoàng Thuý':'thuy','Lâm Yên':'yen','Lê Văn Bằng':'bang','Lương Quốc Đạt':'dat',
+  'Nguyễn Thanh Hạ':'ha','Phạm Minh Châu':'chau','Trần Văn Phúc':'phuc','Trịnh Gia Bảo':'baobao',
+  'Vũ Khải':'khai','Vũ Khang':'khang','Vũ Lam':'lam'
+};
+function Portrait({ slug, className = '' }: { slug: string; className?: string }) {
+  return <svg className={className} viewBox="0 0 220 280" role="img" aria-label="Chân dung nhân vật"><use href={`/art/portraits.svg#portrait-${slug}`} /></svg>;
+}
+function EvidenceIllustration({ code }: { code: string }) {
+  return <svg className="evidence-art" viewBox="0 0 160 130" role="img" aria-label={`Minh họa vật chứng ${code}`}><use href={`/art/evidence.svg#evidence-${code.toLowerCase()}`} /></svg>;
+}
+
 
 type PlayerWorkspace = {
   current_act: number;
@@ -648,7 +662,7 @@ export default function Home() {
                       <p className="eyebrow">HỒ SƠ CÁ NHÂN · HỒI {playerWorkspace.current_act}</p>
                       <h3>{playerWorkspace.profile.name}</h3>
                       <p className="muted">{playerWorkspace.profile.role_label}</p>
-                      <section className="character-dossier-banner"><div className="dossier-monogram">{playerWorkspace.profile.name.slice(0,1)}</div><div><span className="eyebrow">HỒ SƠ NHÂN VẬT · ĐANG MỞ</span><h3>{playerWorkspace.profile.name}</h3><p>{playerWorkspace.profile.role_label}</p></div></section>
+                      <section className="character-dossier-banner"><Portrait slug={CHARACTER_PORTRAITS[playerWorkspace.character_key] ?? "khai"} className="dossier-portrait" /><div><span className="eyebrow">HỒ SƠ NHÂN VẬT · ĐANG MỞ</span><h3>{playerWorkspace.profile.name}</h3><p>{playerWorkspace.profile.role_label}</p></div></section>
                       <section className="workspace-section"><h4>Danh tính công khai</h4><p>{playerWorkspace.profile.public_profile?.public}</p>
                         {playerWorkspace.profile.public_profile?.facts?.map(([label, value]) => <p className="workspace-fact" key={label}><strong>{label}:</strong> {value}</p>)}
                       </section>
@@ -657,10 +671,10 @@ export default function Home() {
                         <details className="workspace-section evidence-library" id="player-evidence">
                           <summary className="evidence-library-summary"><span><strong>Kho vật chứng đã thu thập</strong><small>{playerWorkspace.evidence?.length ?? 0} tài liệu · Chỉ gồm hồ sơ đã được mở cho nhân vật này</small></span><span>Mở kho ▾</span></summary>
                           <p className="section-intro">Đây là hồ sơ đã thu thập, không phải danh sách gợi ý đáp án. Vật chứng riêng chỉ chủ nhân nhìn thấy cho đến khi chủ động công khai.</p>
-                          {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <details className="workspace-item clue-accordion evidence-card" key={item.id}><summary><span className="evidence-thumb"><i>{item.evidence_code.slice(0,1)}</i></span><span className="evidence-card-copy"><strong>{item.evidence_code} · {item.title}</strong><small>{item.visibility === 'assigned' ? (item.is_shared ? 'ĐÃ CÔNG KHAI CHO CẢ NHÓM' : 'VẬT CHỨNG RIÊNG · CHỈ BẠN THẤY') : 'VẬT CHỨNG CHUNG'} · HỒI {item.act}</small></span><span className="evidence-open">Mở ▾</span></summary><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}{item.visibility === 'assigned' && !item.is_shared && <button className="secondary-button reveal-evidence-button" disabled={busy} onClick={() => handleShareEvidence(item.id)}>Công khai vật chứng này cho nhóm</button>}</details>) : <p className="muted">Chưa nhận được vật chứng.</p>}
+                          {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <details className="workspace-item clue-accordion evidence-card" key={item.id}><summary><span className="evidence-thumb"><EvidenceIllustration code={item.evidence_code} /></span><span className="evidence-card-copy"><strong>{item.evidence_code} · {item.title}</strong><small>{item.visibility === 'assigned' ? (item.is_shared ? 'ĐÃ CÔNG KHAI CHO CẢ NHÓM' : 'VẬT CHỨNG RIÊNG · CHỈ BẠN THẤY') : 'VẬT CHỨNG CHUNG'} · HỒI {item.act}</small></span><span className="evidence-open">Mở ▾</span></summary><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}{item.visibility === 'assigned' && !item.is_shared && <button className="secondary-button reveal-evidence-button" disabled={busy} onClick={() => handleShareEvidence(item.id)}>Công khai vật chứng này cho nhóm</button>}</details>) : <p className="muted">Chưa nhận được vật chứng.</p>}
                         </details>
                         <section className="workspace-section witness-library" id="player-witnesses"><h4>Lời khai ({playerWorkspace.witness_statements?.length ?? 0})</h4><p className="section-intro">Lời khai có thể đúng một phần, sai một phần, hoặc bị giới hạn bởi điều người nói thực sự biết.</p>
-                          {playerWorkspace.witness_statements?.length ? playerWorkspace.witness_statements.map((item) => <details className="workspace-item clue-accordion" key={item.id}><summary><strong>{item.code} · {item.title}</strong><span>Đọc lời khai ▾</span></summary><small>{item.speaker} · {item.speaker_role} · {item.time}</small><p>{item.text}</p></details>) : <p className="muted">Chưa có lời khai.</p>}
+                          {playerWorkspace.witness_statements?.length ? playerWorkspace.witness_statements.map((item) => <details className="workspace-item clue-accordion witness-card" key={item.id}><summary><Portrait slug={NPC_PORTRAITS[item.speaker] ?? "baobao"} className="witness-portrait" /><span><strong>{item.code} · {item.title}</strong><small>{item.speaker} · {item.speaker_role}</small></span><span>Đọc lời khai ▾</span></summary><small>{item.speaker} · {item.speaker_role} · {item.time}</small><p>{item.text}</p></details>) : <p className="muted">Chưa có lời khai.</p>}
                         </section>
                       </div>
                       <section className="workspace-section mission-board" id="player-missions">

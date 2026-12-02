@@ -243,32 +243,17 @@ export default function Home() {
     setMessage('');
     setErrorMessage('');
     try {
-      // The rooms_gm_update RLS policy is the authority check; no host_user_id is exposed.
-      const { data: updatedRoom, error: roomError } = await supabase
-        .from('rooms')
-        .update({ status: 'active' })
-        .eq('id', lobby.room_id)
-        .eq('status', 'lobby')
-        .select('id')
-        .maybeSingle();
-      if (roomError) throw roomError;
-      if (!updatedRoom) throw new Error('Chỉ GM của phòng mới có thể bắt đầu, và phòng phải đang ở trạng thái chờ.');
-
-      // create_room() already creates this row; update it rather than granting browser INSERT.
-      const { error: stateError } = await supabase
-        .from('game_state')
-        .update({ phase: 'act_1', updated_at: new Date().toISOString() })
-        .eq('room_id', lobby.room_id);
-      if (stateError) {
-        // Best-effort rollback so the room does not remain active without its first phase.
-        await supabase
-          .from('rooms')
-          .update({ status: 'lobby' })
-          .eq('id', lobby.room_id);
-        throw stateError;
+      // The database RPC is the single authority for GM checks, roster validation,
+      // room transition, and phase initialization. Never split this across browser writes.
+      const { data, error } = await supabase.rpc('start_room', {
+        p_room_id: lobby.room_id,
+      });
+      if (error) throw error;
+      const result = unwrapRpc<{ room_id: string; status: 'active'; current_act: number; phase: string }>(data);
+      if (result.room_id !== lobby.room_id || result.status !== 'active') {
+        throw new Error('Máy chủ chưa xác nhận trạng thái bắt đầu hợp lệ.');
       }
-
-      setMessage('Đã bắt đầu game. Phòng chuyển sang trạng thái đang chơi.');
+      setMessage('Đã bắt đầu game. Đội hình đã được xác nhận.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Không thể bắt đầu game.');
     } finally {

@@ -164,3 +164,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .clue-accordion[open] summary{margin-bottom:8px}
 .clue-accordion p{margin-top:8px}
 @media(max-width:680px){.story-hub{padding:15px}.story-topline{align-items:flex-start}.story-shortcuts{display:grid;grid-template-columns:1fr}.story-shortcuts button{width:100%}}
+
+
+.verdict-panel select{width:100%;border:1px solid #6b5147;background:#100d0e;color:#f4eadc;border-radius:8px;padding:12px;font:inherit;font-size:13px}
+.verdict-panel select:focus{outline:2px solid #b18d58;outline-offset:1px}

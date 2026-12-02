@@ -316,6 +316,27 @@ export default function Home() {
     }
   }
 
+  async function handleVoteToAdvance() {
+    if (!lobby) return;
+    setBusy(true);
+    setMessage('');
+    setErrorMessage('');
+    try {
+      const { data, error } = await supabase.rpc('vote_to_advance_act', { p_room_id: lobby.room_id });
+      if (error) throw error;
+      const result = data as { advanced?: boolean; votes?: number; required?: number };
+      setMessage(result.advanced
+        ? 'Đủ 3/4 phiếu. Hồi mới đã được mở!'
+        : `Đã ghi nhận phiếu của mày: ${result.votes ?? 1}/${result.required ?? 3}. Cần ít nhất 3 người đồng ý để sang hồi.`);
+      const { data: room } = await supabase.from('rooms').select('id, title, status, current_act, join_code').eq('id', lobby.room_id).maybeSingle();
+      if (room) setLobby((old) => old ? { ...old, current_act: room.current_act, status: room.status } : old);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Không thể gửi phiếu.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleStartRoom() {
     if (!lobby || lobby.my_role !== 'player' || !session) return;
     setBusy(true);
@@ -524,17 +545,17 @@ export default function Home() {
                           </select>
                         )}
                       </div>
-                      <span className={'role-pill}>NGƯỜI CHƠI</span>
+                      <span className="role-pill">NGƯỜI CHƠI</span>
                     </div>
                   );
                 })}
                 {lobby.members.length === 0 && <p className="muted">Chưa có thành viên nào trong phòng.</p>}
               </div>
-              {lobby.my_role === 'player' ? (
+              {lobby.status === 'lobby' ? (
                 <>
                 <div className="gm-controls">
                   <div>
-                    <p className="eyebrow">BẢNG ĐIỀU KHIỂN QUẢN TRÒ</p>
+                    <p className="eyebrow">KHỞI ĐỘNG PHÒNG</p>
                     <h3>{lobby.status === 'lobby' ? 'Mọi người đã sẵn sàng?' : 'Game đã được bắt đầu'}</h3>
                     <p className="muted">Cần đủ 4 người, mỗi người chọn một nhân vật khác nhau. Game tự vận hành, không cần quản trò.</p>
                   </div>
@@ -546,6 +567,7 @@ export default function Home() {
                 </>
               ) : (lobby.status === 'active' || lobby.status === 'finished') ? (
                 <div className="player-waiting player-workspace">
+                  <div className="act-vote-panel"><div><strong>Biểu quyết chuyển hồi</strong><p className="muted">Ít nhất 3/4 người chơi phải đồng ý để mở hồi tiếp theo.</p></div><button className="secondary-button" onClick={handleVoteToAdvance} disabled={busy || lobby.current_act >= 5}>Đồng ý sang hồi tiếp</button></div>
                   <PlayerStory act={playerWorkspace?.current_act ?? lobby.current_act} onJump={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
                   {loadingPlayerWorkspace && !playerWorkspace ? <div className="lobby-loading"><span className="spinner" /> Đang mở hồ sơ riêng…</div> : playerWorkspace ? (
                     <>

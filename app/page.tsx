@@ -19,7 +19,7 @@ type LobbyMember = {
   joined_at: string;
 };
 
-const CHARACTER_LABELS: Record<string, string> = { minh: 'Nguyễn Hoàng Minh', an: 'Hoàng An', diep: 'Trần Ngọc Diệp', chau: 'Bảo Châu' };
+const CHARACTER_LABELS: Record<string, string> = { minh: 'Vũ Khải', an: 'Vũ Khang', diep: 'Lâm Yên', chau: 'Vũ Lam' };
 
 type PlayerWorkspace = {
   current_act: number;
@@ -593,8 +593,8 @@ export default function Home() {
                           <small>Hồi {item.act} · {item.mission_type} · Điểm tối đa: {item.max_points}</small>
                           {item.status === 'available' && <button className="secondary-button mission-action" disabled={busy} onClick={() => handlePlayerMissionAction(item.player_mission_id, 'in_progress')}>Nhận nhiệm vụ</button>}
                           {item.status === 'in_progress' && <button className="primary-button mission-action" disabled={busy} onClick={() => handlePlayerMissionAction(item.player_mission_id, 'submitted')}>Đánh dấu hoàn thành</button>}
-                          {item.status === 'submitted' && <p className="muted mission-pending">Đã ghi nhận yêu cầu hoàn thành.</p>}
-                          {(item.status === 'completed' || item.status === 'failed') && <p className="mission-award">Điểm được duyệt: {item.awarded_points}/{item.max_points}</p>}
+                          {item.status === 'submitted' && <p className="muted mission-pending">Đang cập nhật trạng thái hoàn thành.</p>}
+                          {(item.status === 'completed' || item.status === 'failed') && <p className="mission-award">Điểm tự động ghi nhận: {item.awarded_points}/{item.max_points}</p>}
                         </article>) : <p className="muted">Chưa có nhiệm vụ.</p>}
                       </section>
                       <section className="workspace-section private-dossier verdict-panel">
@@ -603,17 +603,17 @@ export default function Home() {
                         {playerWorkspace.current_act >= 5 || lobby.status === 'finished' ? (
                           <>
                             {playerVerdict?.locked && <p className="verdict-locked">Kết luận đã khóa. Không thể chỉnh sửa.</p>}
-                            <label>Ai là người chịu trách nhiệm trong vụ Duy?
-                              <select value={verdictDraft.suspect} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, suspect: e.target.value })}><option value="">Chọn một đáp án</option>{['Trần Ngọc Diệp','Nguyễn Hoàng Minh','Hoàng An','Bảo Châu','Chưa đủ chứng cứ'].map(x=><option key={x} value={x}>{x}</option>)}</select>
+                            <label>Ai chịu trách nhiệm trong cái chết của luật sư Gia Bảo?
+                              <select value={verdictDraft.suspect} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, suspect: e.target.value })}><option value="">Chọn một đáp án</option>{['Lâm Yên','Vũ Khải','Vũ Khang','Vũ Lam','Chưa đủ chứng cứ'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>
                             <label>Động cơ chính là gì?
                               <select value={verdictDraft.motive} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, motive: e.target.value })}><option value="">Chọn một đáp án</option>{['Tranh chấp di chúc và quyền thừa kế','Che giấu bí mật huyết thống','Trả thù cá nhân','Bịt đầu mối về hồ sơ gia đình','Chưa đủ chứng cứ'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>
                             <label>Diễn biến phù hợp nhất với chứng cứ?
-                              <select value={verdictDraft.method} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, method: e.target.value })}><option value="">Chọn một đáp án</option>{['Cuộc gặp cuối cùng bị khai sai thời gian; đồng hồ bị chỉnh','Nạn nhân tử vong đúng 22:17 như đồng hồ ghi','Có người đột nhập từ cửa chính sau khi camera tắt','Chưa đủ dữ kiện để tái dựng'].map(x=><option key={x} value={x}>{x}</option>)}</select>
+                              <select value={verdictDraft.method} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, method: e.target.value })}><option value="">Chọn một đáp án</option>{['Cuộc gặp với Yên bị khai thiếu; đồng hồ bị chỉnh sau khi camera mất tín hiệu','Nạn nhân tử vong đúng 22:43 như đồng hồ ghi','Có người đột nhập từ cửa chính sau khi camera tắt','Chưa đủ dữ kiện để tái dựng'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>
                             <label>Nhóm chứng cứ nào hỗ trợ kết luận?
-                              <select value={verdictDraft.evidence} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, evidence: e.target.value })}><option value="">Chọn một đáp án</option>{['Lịch hẹn, đồng hồ và lời khai về cuộc gặp','Chỉ bản nháp di chúc','Chỉ dấu son trên ly nước','Chưa có chứng cứ đủ mạnh'].map(x=><option key={x} value={x}>{x}</option>)}</select>
+                              <select value={verdictDraft.evidence} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, evidence: e.target.value })}><option value="">Chọn một đáp án</option>{['Lịch hẹn, nhật ký ra vào và lời khai về cuộc gặp','Chỉ bản nháp di chúc','Chỉ dấu son trên ly nước','Chưa có chứng cứ đủ mạnh'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>
                             <label>Điểm nào vẫn chưa thể giải thích? (không bắt buộc)
                               <select value={verdictDraft.unresolved} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, unresolved: e.target.value })}><option value="">Chưa chọn</option>{['Danh tính người trong ảnh bị xé','Ai đã mượn thẻ khách','Thời điểm tử vong chính xác','Không còn điểm chưa rõ'].map(x=><option key={x} value={x}>{x}</option>)}</select>
@@ -623,7 +623,7 @@ export default function Home() {
                               {playerVerdict && <span className="muted">Đã nộp lúc {new Date(playerVerdict.submitted_at).toLocaleString('vi-VN')}</span>}
                             </div>
                           </>
-                        ) : <p className="muted">Kết luận cuối sẽ mở khi bước vào Hồi 5 hoặc sau khi GM kết thúc ván.</p>}
+                        ) : <p className="muted">Kết luận cuối sẽ mở khi cả nhóm bước vào Hồi 5.</p>}
                       </section>
                     </>
                   ) : <p className="muted">Chưa tải được hồ sơ. Kiểm tra kết nối rồi tải lại trang.</p>}
@@ -631,7 +631,7 @@ export default function Home() {
               ) : (
                 <div className="player-waiting">
                   <p className="eyebrow">KHU VỰC NGƯỜI CHƠI</p>
-                  <h3>Đang chờ quản trò bắt đầu</h3>
+                  <h3>Đang chờ đủ bốn người chơi</h3>
                   <p className="muted">Chọn nhân vật của mày trước khi bắt đầu. Danh sách thành viên tự đồng bộ khoảng 4 giây một lần.</p>
                 </div>
               )}
@@ -660,15 +660,15 @@ export default function Home() {
 
           <div className="room-grid">
             <section className="room-card">
-              <p className="eyebrow">DÀNH CHO QUẢN TRÒ</p>
+              <p className="eyebrow">PHÒNG CHƠI 4 NGƯỜI</p>
               <h3>Tạo phòng mới</h3>
-              <p className="muted">Người tạo phòng sẽ tự động trở thành GM.</p>
+              <p className="muted">Người tạo phòng là người chơi đầu tiên. Phòng cần đủ 4 người để bắt đầu.</p>
               <button className="primary-button" onClick={handleCreateRoom} disabled={busy}>{busy ? 'Đang xử lý…' : 'Tạo phòng Gia Phả Máu'}</button>
             </section>
             <section className="room-card">
-              <p className="eyebrow">DÀNH CHO NGƯỜI CHƠI</p>
+              <p className="eyebrow">ĐÃ CÓ MÃ PHÒNG?</p>
               <h3>Tham gia phòng</h3>
-              <p className="muted">Nhập mã 8 ký tự do quản trò cung cấp.</p>
+              <p className="muted">Nhập mã 8 ký tự do người tạo phòng chia sẻ.</p>
               <input value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} maxLength={8} placeholder="A1B2C3D4" />
               <button className="secondary-button" onClick={handleJoinRoom} disabled={busy}>{busy ? 'Đang xử lý…' : 'Tham gia phòng'}</button>
             </section>

@@ -20,6 +20,18 @@ type LobbyMember = {
 
 const CHARACTER_LABELS: Record<string, string> = { minh: 'Nguyễn Hoàng Minh', an: 'Hoàng An', diep: 'Trần Ngọc Diệp', chau: 'Bảo Châu' };
 
+type PlayerWorkspace = {
+  current_act: number;
+  profile: {
+    name: string;
+    role_label: string;
+    public_profile: { public?: string; facts?: [string, string][]; public_facts?: string[] };
+    private_profile: { goal?: string; secret?: string };
+  };
+  evidence: Array<{ id: string; evidence_code: string; title: string; act: number; content: { description?: string; location?: string; hint?: string } }>;
+  witness_statements: Array<{ id: string; code: string; title: string; speaker: string; speaker_role: string; time?: string; text: string }>;
+  missions: Array<{ id: string; mission_code: string; title: string; act: number; mission_type: string; description: string; status: string; awarded_points: number }>;
+};
 type LobbyData = {
   room_id: string;
   title: string;
@@ -55,6 +67,8 @@ export default function Home() {
   const [activeMemberId, setActiveMemberId] = useState<string | null>(null);
   const [lobby, setLobby] = useState<LobbyData | null>(null);
   const [loadingLobby, setLoadingLobby] = useState(false);
+  const [playerWorkspace, setPlayerWorkspace] = useState<PlayerWorkspace | null>(null);
+  const [loadingPlayerWorkspace, setLoadingPlayerWorkspace] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -145,6 +159,29 @@ export default function Home() {
     };
   }, [activeRoomId, activeMemberId, session, supabase]);
 
+  useEffect(() => {
+    if (!lobby || lobby.status !== 'active' || lobby.my_role !== 'player') {
+      setPlayerWorkspace(null);
+      return;
+    }
+    let alive = true;
+    const refreshWorkspace = async () => {
+      const { data, error } = await supabase.rpc('get_my_player_workspace', { p_room_id: lobby.room_id });
+      if (!alive) return;
+      if (error) {
+        setErrorMessage('Không tải được hồ sơ nhân vật: ' + error.message);
+        setLoadingPlayerWorkspace(false);
+        return;
+      }
+      setPlayerWorkspace(data as PlayerWorkspace);
+      setLoadingPlayerWorkspace(false);
+      setErrorMessage('');
+    };
+    setLoadingPlayerWorkspace(true);
+    refreshWorkspace();
+    const timer = window.setInterval(refreshWorkspace, 5000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [lobby?.room_id, lobby?.status, lobby?.my_role, supabase]);
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -409,11 +446,36 @@ export default function Home() {
                     {busy ? 'Đang xử lý…' : lobby.status === 'lobby' ? 'Bắt đầu Gia Phả Máu' : 'Đã bắt đầu'}
                   </button>
                 </div>
+              ) : lobby.status === 'active' ? (
+                <div className="player-waiting player-workspace">
+                  {loadingPlayerWorkspace && !playerWorkspace ? <div className="lobby-loading"><span className="spinner" /> Đang mở hồ sơ riêng…</div> : playerWorkspace ? (
+                    <>
+                      <p className="eyebrow">HỒ SƠ CÁ NHÂN · HỒI {playerWorkspace.current_act}</p>
+                      <h3>{playerWorkspace.profile.name}</h3>
+                      <p className="muted">{playerWorkspace.profile.role_label}</p>
+                      <section className="workspace-section"><h4>Danh tính công khai</h4><p>{playerWorkspace.profile.public_profile?.public}</p>
+                        {playerWorkspace.profile.public_profile?.facts?.map(([label, value]) => <p className="workspace-fact" key={label}><strong>{label}:</strong> {value}</p>)}
+                      </section>
+                      <section className="workspace-section private-dossier"><h4>Mục tiêu riêng</h4><p>{playerWorkspace.profile.private_profile?.goal}</p><h4>Bí mật nhân vật</h4><p>{playerWorkspace.profile.private_profile?.secret}</p></section>
+                      <div className="workspace-grid">
+                        <section className="workspace-section"><h4>Vật chứng ({playerWorkspace.evidence?.length ?? 0})</h4>
+                          {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <article className="workspace-item" key={item.id}><strong>{item.evidence_code} · {item.title}</strong><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}</article>) : <p className="muted">Chưa nhận được vật chứng.</p>}
+                        </section>
+                        <section className="workspace-section"><h4>Lời khai ({playerWorkspace.witness_statements?.length ?? 0})</h4>
+                          {playerWorkspace.witness_statements?.length ? playerWorkspace.witness_statements.map((item) => <article className="workspace-item" key={item.id}><strong>{item.code} · {item.title}</strong><small>{item.speaker} · {item.speaker_role} · {item.time}</small><p>{item.text}</p></article>) : <p className="muted">Chưa có lời khai.</p>}
+                        </section>
+                      </div>
+                      <section className="workspace-section"><h4>Nhiệm vụ ({playerWorkspace.missions?.length ?? 0})</h4>
+                        {playerWorkspace.missions?.length ? playerWorkspace.missions.map((item) => <article className="workspace-item" key={item.id}><strong>{item.mission_code} · {item.title}</strong><p>{item.description}</p><small>Hồi {item.act} · {item.mission_type} · {item.status}</small></article>) : <p className="muted">Chưa có nhiệm vụ.</p>}
+                      </section>
+                    </>
+                  ) : <p className="muted">Chưa tải được hồ sơ. Kiểm tra kết nối rồi tải lại trang.</p>}
+                </div>
               ) : (
                 <div className="player-waiting">
                   <p className="eyebrow">KHU VỰC NGƯỜI CHƠI</p>
                   <h3>Đang chờ quản trò bắt đầu</h3>
-                  <p className="muted">Giữ cửa sổ này mở. Danh sách thành viên và trạng thái phòng sẽ tự cập nhật khoảng 4 giây một lần.</p>
+                  <p className="muted">Chọn nhân vật của mày trước khi bắt đầu. Danh sách thành viên tự đồng bộ khoảng 4 giây một lần.</p>
                 </div>
               )}
               <p className="room-id-note">Room ID: {lobby.room_id}</p>

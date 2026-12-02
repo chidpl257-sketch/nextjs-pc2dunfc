@@ -292,7 +292,7 @@ export default function Home() {
       setActiveRoomId(result.room_id);
       setMessage('Tham gia phòng thành công. Đang mở phòng chờ.');
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Không thể tham gia phòng.');
+      setErrorMessage(error instanceof Error ? error.message : (typeof error === 'object' && error !== null && 'message' in error ? String((error as { message: unknown }).message) : typeof error === 'string' ? error : JSON.stringify(error) || 'Không thể tham gia phòng.'));
     } finally {
       setBusy(false);
     }

@@ -164,7 +164,7 @@ export default function Home() {
   }, [activeRoomId, activeMemberId, session, supabase]);
 
   useEffect(() => {
-    if (!lobby || lobby.status !== 'active' || lobby.my_role !== 'player') {
+    if (!lobby || (lobby.status !== 'active' && lobby.status !== 'finished') || lobby.my_role !== 'player') {
       setPlayerWorkspace(null);
       return;
     }
@@ -499,9 +499,9 @@ export default function Home() {
                     {busy ? 'Đang xử lý…' : lobby.status === 'lobby' ? 'Bắt đầu Gia Phả Máu' : 'Đã bắt đầu'}
                   </button>
                 </div>
-                {lobby.status === 'active' && <GmDashboard supabase={supabase} roomId={lobby.room_id} />}
+                {(lobby.status === 'active' || lobby.status === 'finished') && <GmDashboard supabase={supabase} roomId={lobby.room_id} />}
                 </>
-              ) : lobby.status === 'active' ? (
+              ) : (lobby.status === 'active' || lobby.status === 'finished') ? (
                 <div className="player-waiting player-workspace">
                   {loadingPlayerWorkspace && !playerWorkspace ? <div className="lobby-loading"><span className="spinner" /> Đang mở hồ sơ riêng…</div> : playerWorkspace ? (
                     <>

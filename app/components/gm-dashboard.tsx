@@ -28,8 +28,8 @@ type Snapshot = {
   room: { id: string; title: string; status: string; join_code: string; current_act: number };
   game_state: { phase: string; timer_started_at: string | null; timer_duration_seconds: number | null };
   members: Member[]; evidence: Evidence[]; missions: Mission[]; witness_statements: Witness[];
-  scores: Array<{ display_name: string; category: string; points: number; max_points: number; note_gm: string | null }>;
-  verdicts: Array<{ display_name: string; answers: Record<string, unknown>; submitted_at: string; locked: boolean }>;
+  scores: Array<{ member_id: string; display_name: string; category: string; points: number; max_points: number; note_gm: string | null }>;
+  verdicts: Array<{ member_id: string; display_name: string; answers: Record<string, unknown>; submitted_at: string; locked: boolean }>;
 };
 const characterNames: Record<string, string> = { minh: 'Nguyễn Hoàng Minh', an: 'Hoàng An', diep: 'Trần Ngọc Diệp', chau: 'Bảo Châu' };
 function formatValue(value: unknown) {
@@ -47,6 +47,10 @@ export function GmDashboard({ supabase, roomId }: { supabase: SupabaseClient; ro
   const [evidenceCode, setEvidenceCode] = useState('');
   const [missionCode, setMissionCode] = useState('');
   const [timerMinutes, setTimerMinutes] = useState('30');
+  const [scoreCategory, setScoreCategory] = useState('Điều tra');
+  const [scorePoints, setScorePoints] = useState('0');
+  const [scoreMaxPoints, setScoreMaxPoints] = useState('10');
+  const [scoreNote, setScoreNote] = useState('');
   const [clock, setClock] = useState(Date.now());
 
   const refresh = useCallback(async () => {
@@ -125,6 +129,34 @@ export function GmDashboard({ supabase, roomId }: { supabase: SupabaseClient; ro
       return { error };
     }, 'Đã giao nhiệm vụ cho người chơi.');
   }
+  async function saveScore() {
+    const points = Number(scorePoints);
+    const maxPoints = Number(scoreMaxPoints);
+    if (!targetMember || !scoreCategory.trim() || !Number.isInteger(points) || !Number.isInteger(maxPoints) || maxPoints < 1 || points < 0 || points > maxPoints) {
+      setError('Chọn người chơi, nhập hạng mục và điểm hợp lệ (0 đến điểm tối đa).');
+      return;
+    }
+    await action(async () => {
+      const { error } = await supabase.rpc('gm_upsert_score', {
+        p_room_id: roomId,
+        p_member_id: targetMember,
+        p_category: scoreCategory.trim(),
+        p_points: points,
+        p_max_points: maxPoints,
+        p_note_gm: scoreNote.trim() || null,
+      });
+      return { error };
+    }, 'Đã lưu điểm. Nhập lại cùng hạng mục để chỉnh sửa.');
+  }
+  async function setVerdictLock(memberId: string, locked: boolean) {
+    await action(async () => {
+      const { error } = await supabase.rpc('gm_set_verdict_lock', {
+        p_room_id: roomId, p_member_id: memberId, p_locked: locked,
+      });
+      return { error };
+    }, locked ? 'Đã khóa kết luận của người chơi.' : 'Đã mở khóa kết luận.');
+  }
+
   async function startTimer() {
     const minutes = Number(timerMinutes);
     if (!Number.isFinite(minutes) || minutes < 1 || minutes > 240) { setError('Thời lượng cần từ 1 đến 240 phút.'); return; }
@@ -247,11 +279,28 @@ export function GmDashboard({ supabase, roomId }: { supabase: SupabaseClient; ro
           <p><b>Ghi chú GM:</b> {formatValue(item.gm_content)}</p>
         </details>)}
       </section>
-      <section className="workspace-section"><h4>Điểm và kết luận cuối</h4>
-        {snapshot.scores.length ? snapshot.scores.map((score, index) => <p className="workspace-fact" key={score.display_name + score.category + index}>
+      <section className="workspace-section"><h4>Chấm điểm người chơi</h4>
+        <p className="muted">Điểm được lưu theo từng người và từng hạng mục. Nhập lại cùng hạng mục để cập nhật, không tạo dòng điểm trùng.</p>
+        <div className="score-entry-grid">
+          <label>Người chơi<select value={targetMember} onChange={(event) => setTargetMember(event.target.value)}>
+            <option value="">Chọn người chơi</option>
+            {players.map((member) => <option key={member.id} value={member.id}>{member.display_name} · {characterNames[member.character_key ?? ''] ?? 'Chưa có nhân vật'}</option>)}
+          </select></label>
+          <label>Hạng mục<input value={scoreCategory} maxLength={80} onChange={(event) => setScoreCategory(event.target.value)} placeholder="Ví dụ: Điều tra" /></label>
+          <label>Điểm đạt<input type="number" min="0" step="1" value={scorePoints} onChange={(event) => setScorePoints(event.target.value)} /></label>
+          <label>Điểm tối đa<input type="number" min="1" step="1" value={scoreMaxPoints} onChange={(event) => setScoreMaxPoints(event.target.value)} /></label>
+          <label className="score-note">Nhận xét của GM<input value={scoreNote} onChange={(event) => setScoreNote(event.target.value)} placeholder="Ghi chú nội bộ…" /></label>
+          <button className="primary-button" disabled={busy || !targetMember} onClick={saveScore}>Lưu / cập nhật điểm</button>
+        </div>
+        {snapshot.scores.length ? snapshot.scores.map((score, index) => <p className="workspace-fact" key={score.member_id + score.category + index}>
           {score.display_name} · {score.category}: <b>{score.points}/{score.max_points}</b> {score.note_gm}</p>) : <p className="muted">Chưa có điểm được ghi nhận.</p>}
-        {snapshot.verdicts.length ? snapshot.verdicts.map((verdict) => <details className="gm-content-row" key={verdict.display_name}>
-          <summary>{verdict.display_name} · {verdict.locked ? 'Đã khóa' : 'Chưa khóa'}</summary><p>{formatValue(verdict.answers)}</p>
+      </section>
+      <section className="workspace-section"><h4>Kết luận cuối của người chơi</h4>
+        {snapshot.verdicts.length ? snapshot.verdicts.map((verdict) => <details className="gm-content-row" key={verdict.member_id}>
+          <summary><b>{verdict.display_name}</b><span>{verdict.locked ? 'Đã khóa' : 'Đã nộp · Chưa khóa'}</span></summary>
+          <p>{formatValue(verdict.answers)}</p>
+          <small>Nộp lúc {new Date(verdict.submitted_at).toLocaleString('vi-VN')}</small>
+          <div className="gm-button-row"><button className="secondary-button" disabled={busy} onClick={() => setVerdictLock(verdict.member_id, !verdict.locked)}>{verdict.locked ? 'Mở khóa để sửa' : 'Khóa kết luận'}</button></div>
         </details>) : <p className="muted">Chưa có kết luận nào được nộp.</p>}
       </section>
       {notice && <p className="status-message" role="status">{notice}</p>}

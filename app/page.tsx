@@ -31,7 +31,7 @@ type PlayerWorkspace = {
   };
   evidence: Array<{ id: string; evidence_code: string; title: string; act: number; content: { description?: string; location?: string; hint?: string } }>;
   witness_statements: Array<{ id: string; code: string; title: string; speaker: string; speaker_role: string; time?: string; text: string }>;
-  missions: Array<{ id: string; mission_code: string; title: string; act: number; mission_type: string; description: string; status: string; awarded_points: number }>;
+  missions: Array<{ id: string; player_mission_id: string; mission_code: string; title: string; act: number; mission_type: string; description: string; status: string; awarded_points: number; max_points: number }>;
 };
 type PlayerVerdict = { answers: Record<string, string>; submitted_at: string; locked: boolean };
 type LobbyData = {
@@ -318,6 +318,29 @@ export default function Home() {
     }
   }
 
+  async function handlePlayerMissionAction(playerMissionId: string, nextStatus: 'in_progress' | 'submitted') {
+    if (!lobby || lobby.my_role !== 'player') return;
+    setBusy(true);
+    setMessage('');
+    setErrorMessage('');
+    try {
+      const { error } = await supabase.rpc('player_update_mission_status', {
+        p_room_id: lobby.room_id,
+        p_player_mission_id: playerMissionId,
+        p_next_status: nextStatus,
+      });
+      if (error) throw error;
+      const { data, error: workspaceError } = await supabase.rpc('get_my_player_workspace', { p_room_id: lobby.room_id });
+      if (workspaceError) throw workspaceError;
+      setPlayerWorkspace(data as PlayerWorkspace);
+      setMessage(nextStatus === 'in_progress' ? 'Đã nhận nhiệm vụ và bắt đầu thực hiện.' : 'Đã gửi nhiệm vụ để GM xác nhận.');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Không thể cập nhật nhiệm vụ.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSubmitVerdict() {
     if (!lobby || lobby.my_role !== 'player') return;
     setBusy(true);
@@ -521,7 +544,15 @@ export default function Home() {
                         </section>
                       </div>
                       <section className="workspace-section"><h4>Nhiệm vụ ({playerWorkspace.missions?.length ?? 0})</h4>
-                        {playerWorkspace.missions?.length ? playerWorkspace.missions.map((item) => <article className="workspace-item" key={item.id}><strong>{item.mission_code} · {item.title}</strong><p>{item.description}</p><small>Hồi {item.act} · {item.mission_type} · {item.status}</small></article>) : <p className="muted">Chưa có nhiệm vụ.</p>}
+                        {playerWorkspace.missions?.length ? playerWorkspace.missions.map((item) => <article className="workspace-item mission-player-card" key={item.player_mission_id}>
+                          <div className="mission-card-heading"><strong>{item.mission_code} · {item.title}</strong><span className={`mission-status status-${item.status}`}>{({ locked: 'Đang khóa', available: 'Có thể nhận', in_progress: 'Đang thực hiện', submitted: 'Chờ GM duyệt', completed: 'Đã hoàn thành', failed: 'Chưa đạt' } as Record<string, string>)[item.status] ?? item.status}</span></div>
+                          <p>{item.description}</p>
+                          <small>Hồi {item.act} · {item.mission_type} · Điểm tối đa: {item.max_points}</small>
+                          {item.status === 'available' && <button className="secondary-button mission-action" disabled={busy} onClick={() => handlePlayerMissionAction(item.player_mission_id, 'in_progress')}>Nhận nhiệm vụ</button>}
+                          {item.status === 'in_progress' && <button className="primary-button mission-action" disabled={busy} onClick={() => handlePlayerMissionAction(item.player_mission_id, 'submitted')}>Gửi GM xác nhận hoàn thành</button>}
+                          {item.status === 'submitted' && <p className="muted mission-pending">Đã gửi yêu cầu hoàn thành. Chờ quản trò kiểm tra.</p>}
+                          {(item.status === 'completed' || item.status === 'failed') && <p className="mission-award">Điểm được duyệt: {item.awarded_points}/{item.max_points}</p>}
+                        </article>) : <p className="muted">Chưa có nhiệm vụ.</p>}
                       </section>
                       <section className="workspace-section private-dossier verdict-panel">
                         <p className="eyebrow">LẬP LUẬN CUỐI VÁN</p>

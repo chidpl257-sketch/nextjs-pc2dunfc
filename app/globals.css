@@ -186,3 +186,43 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .decision-history article{padding:12px 0;border-top:1px solid rgba(176,139,92,.2)}
 .decision-history article:first-of-type{border-top:0}
 @media(max-width:700px){.decision-options{grid-template-columns:1fr}.story-decision,.decision-history{padding:15px}}
+
+
+/* Vietnamese family mystery visual system */
+.estate-cover{position:relative;isolation:isolate;min-height:330px;margin:24px 0 28px;overflow:hidden;border:1px solid #76563d;border-radius:18px;background:#1c1512 url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1800&q=85') center 54%/cover no-repeat;box-shadow:0 22px 60px #0008}
+.estate-cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#120e0df2 0%,#160f0bd9 40%,#160f0b35 100%),linear-gradient(0deg,#100b0bd9,transparent 45%)}
+.estate-cover-copy{max-width:590px;padding:42px 38px 52px}
+.estate-cover-copy .eyebrow{margin-top:18px}
+.estate-cover-copy h2{font:500 clamp(28px,4vw,44px)/1.15 Georgia,serif;color:#f0dfc7;margin:8px 0 14px}
+.estate-cover-copy>p:last-child{max-width:440px;color:#d2c1ac;font-size:13px;line-height:1.7}
+.estate-stamp{display:inline-block;padding:7px 10px;border:1px solid #9a754d;background:#261914bb;color:#e8c995;font-size:9px;letter-spacing:.18em}
+.estate-cover-caption{position:absolute;right:20px;bottom:17px;color:#e5c995;font-size:9px;letter-spacing:.2em;text-shadow:0 2px 10px #000}
+.story-scene-image{position:relative;min-height:210px;margin:14px 0 20px;overflow:hidden;border:1px solid #6a4c37;border-radius:12px;background:#201612 center/cover no-repeat}
+.story-scene-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#100c0be8,transparent 72%)}
+.story-scene-image span{position:absolute;z-index:1;left:16px;bottom:14px;color:#f1d9b3;font:italic 18px Georgia,serif;text-shadow:0 2px 8px #000}
+.story-scene-image.act-1{background-image:url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1400&q=80')}
+.story-scene-image.act-2{background-image:url('https://images.unsplash.com/photo-1455390582262-044c тоже?auto=format&fit=crop&w=1400&q=80')}
+.story-scene-image.act-3{background-image:url('https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1400&q=80')}
+.story-scene-image.act-4{background-image:url('https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1400&q=80')}
+.story-scene-image.act-5{background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80')}
+.character-dossier-banner{display:flex;align-items:center;gap:16px;margin:18px 0;padding:18px;border:1px solid #876447;border-radius:12px;background:linear-gradient(110deg,#2b1e1b,#181315)}
+.dossier-monogram{display:grid;place-items:center;width:66px;height:66px;flex:0 0 66px;border:1px solid #a78252;border-radius:50%;background:radial-gradient(circle at 35% 30%,#71523d,#251918 70%);color:#efd4a8;font:32px Georgia,serif}
+.character-dossier-banner h3{margin:2px 0 4px;font:26px Georgia,serif;color:#f0dfc7}
+.character-dossier-banner p{margin:0;color:#bba996;font-size:12px}
+.section-intro{margin:0 0 12px;color:#a99989;font-size:11px;line-height:1.6}
+.evidence-card{border:1px solid #49383a;border-radius:9px;padding:8px 10px;margin:8px 0;background:#21191a}
+.evidence-card summary{display:flex;align-items:center;gap:11px;list-style:none}
+.evidence-card summary::-webkit-details-marker{display:none}
+.evidence-thumb{display:grid;place-items:center;width:52px;height:54px;flex:0 0 52px;border:1px solid #8b6c48;background:linear-gradient(145deg,#b99a6b,#56402f 60%,#211714);box-shadow:inset 0 0 0 4px #3a2b21;color:#281c17}
+.evidence-thumb i{font:italic 22px Georgia,serif}
+.evidence-card-copy{display:grid;gap:5px;min-width:0;flex:1}
+.evidence-card-copy strong{font-size:12px;line-height:1.45;color:#f0dfc7}
+.evidence-card-copy small{font-size:9px;letter-spacing:.1em;color:#b99d7e}
+.evidence-open{color:#c6a46a;font-size:10px;white-space:nowrap}
+.evidence-card[open]{background:#271d1c;border-color:#8c6944}
+.evidence-card>p{padding:0 8px;line-height:1.7}
+.mission-board{background:linear-gradient(145deg,#211918,#171214)}
+.mission-player-card{padding:14px;border:1px solid #49383a;border-radius:10px;background:#201819;margin:10px 0}
+.mission-player-card .mission-card-heading strong{font:17px Georgia,serif;color:#f0dfc7}
+.story-hub{background:linear-gradient(145deg,#241a17,#171214);border-color:#73543d}
+@media(max-width:680px){.estate-cover{min-height:300px}.estate-cover-copy{padding:28px 22px 44px}.estate-cover-caption{font-size:8px}.story-scene-image{min-height:170px}.character-dossier-banner{align-items:flex-start}}

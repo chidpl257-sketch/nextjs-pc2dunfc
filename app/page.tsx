@@ -248,7 +248,7 @@ export default function Home() {
       if (!name) throw new Error('Nhập tên hiển thị trước khi tạo phòng.');
       const { data, error } = await supabase.rpc('create_room', {
         p_display_name: name,
-        p_title: 'Gia Phả Máu',
+        p_title: 'Gia Phả Máu: Dinh Bạch Tùng',
       });
       if (error) throw error;
       const result = unwrapRpc<RoomActionResult>(data);
@@ -663,7 +663,7 @@ export default function Home() {
               <p className="eyebrow">PHÒNG CHƠI 4 NGƯỜI</p>
               <h3>Tạo phòng mới</h3>
               <p className="muted">Người tạo phòng là người chơi đầu tiên. Phòng cần đủ 4 người để bắt đầu.</p>
-              <button className="primary-button" onClick={handleCreateRoom} disabled={busy}>{busy ? 'Đang xử lý…' : 'Tạo phòng Gia Phả Máu'}</button>
+              <button className="primary-button" onClick={handleCreateRoom} disabled={busy}>{busy ? 'Đang xử lý…' : 'Tạo phòng điều tra'}</button>
             </section>
             <section className="room-card">
               <p className="eyebrow">ĐÃ CÓ MÃ PHÒNG?</p>

@@ -243,3 +243,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .estate-floorplan>p{margin:10px 0 0;color:#a99989;font-size:10px;line-height:1.5}
 .estate-floorplan>p strong{color:#e6c58e}
 @media(max-width:520px){.floorplan-heading{flex-direction:column}.floorplan-grid{grid-template-rows:54px 68px}.floor-room{font-size:10px}}
+
+
+.mission-attempt-counter{margin:10px 0;padding:8px 10px;border-left:2px solid #b58b55;background:#2a201b;color:#d5bd9c;font-size:11px}
+.mission-evidence-picker{display:grid;gap:6px;margin:12px 0;padding:12px;border:1px solid #514033;border-radius:9px;background:#171314}
+.mission-evidence-picker>strong{margin-bottom:4px;color:#d9bd8f;font:14px Georgia,serif}
+.mission-evidence-option{display:flex;align-items:center;gap:9px;padding:8px 9px;border:1px solid #423435;border-radius:6px;background:#211a1b;color:#d9cbbb;font-size:11px;cursor:pointer}
+.mission-evidence-option.selected{border-color:#b58b55;background:#33271e;color:#f0dfc7}
+.mission-evidence-option input{accent-color:#b58b55;width:15px;height:15px}
+.mission-evidence-option b{color:#d7b67e;letter-spacing:.04em}
+.mission-evidence-option small{color:#9e8d7c}

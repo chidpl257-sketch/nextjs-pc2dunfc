@@ -3,11 +3,41 @@
 import { useState } from 'react';
 
 const CHAPTERS: Record<number, {title:string; intro:string; scene:string; goal:string; steps:string[]}> = {
-  1: { title:'Đêm luật sư Duy qua đời', intro:'Ngày 12/12, gia đình tập trung tại biệt thự để nghe công bố hồ sơ thừa kế. Nhưng luật sư Phan Đức Duy được phát hiện đã chết trong phòng làm việc. Chiếc đồng hồ dừng ở 22:17, camera mất tín hiệu, còn những người cuối cùng gặp ông đều có điều muốn giấu.', scene:'Một bức ảnh gia đình bị xé mất góc. Một bản nháp di chúc chưa được ký. Và bốn cái tên xuất hiện trên mảnh giấy: Minh, An, Diệp, Châu.', goal:'Tìm xem ai gặp Duy, chuyện gì xảy ra trong đêm đó và manh mối nào thực sự đáng tin. Đừng vội kết luận người gặp nạn nhân cuối cùng là hung thủ.', steps:['Đọc hồ sơ nhân vật và bí mật riêng của mình.','Mở từng vật chứng và lời khai được phát cho bạn.','Bấm “Nhận nhiệm vụ” để bắt đầu việc của mình.','Trao đổi với hai người còn lại, ghép các mốc thời gian.','Khi hoàn thành, bấm “Gửi GM xác nhận”.'] },
-  2: { title:'Những cái tên không thuộc về gia phả', intro:'Các giấy tờ hộ tịch bắt đầu mâu thuẫn. Có người được ghi nhận là con của một gia đình, nhưng ngày cấp lại và nguồn hồ sơ cho thấy câu chuyện có thể đã bị sắp đặt từ trước.', scene:'Một bản khai sinh không nói hết sự thật. Những mối quan hệ ruột thịt từng bị che giấu đang làm lung lay vị trí của từng người trong gia đình.', goal:'Đối chiếu giấy khai sinh, hồ sơ gốc và lời khai. Phân biệt giấy tờ hợp lệ hiện tại với lịch sử huyết thống thực sự.', steps:['Đọc vật chứng mới của Hồi 2.','Chọn manh mối liên quan đến quan hệ cha mẹ, anh chị em.','Đối chiếu ít nhất hai nguồn độc lập.','Hoàn thành nhiệm vụ cá nhân hoặc nhiệm vụ nhóm đang mở.'] },
-  3: { title:'Người biến mất năm 2018', intro:'Cuộc điều tra rời khỏi biệt thự và quay về một khu nhà cũ. Một người tên Hải đã biến mất nhiều năm trước. Lời khai về chuyến xe, khoang kỹ thuật và một thi thể khiến vụ việc không còn chỉ là câu chuyện thừa kế.', scene:'Có người nhớ sai thời điểm. Có người đã đến khu nhà cũ. Nhưng sự hiện diện tại hiện trường không tự động chứng minh một vụ giết người.', goal:'Xác định Hải là ai, chuyện gì đã xảy ra và đâu là điều chứng cứ chưa đủ để khẳng định.', steps:['Mở các vật chứng và lời khai Hồi 3.','Bấm chọn các nhiệm vụ đang mở để nhận.','Ghép lời khai với hồ sơ thời gian và pháp y.','Không kết luận danh tính chỉ từ một lời kể.'] },
-  4: { title:'Bí mật của bà Tâm', intro:'Một cái chết cũ từ năm 2000 được xem xét lại. Hồ sơ tai nạn, thư đòi tiền, sổ chi tiêu và bản ghi âm hé lộ việc làm giả hồ sơ về một đứa trẻ.', scene:'Người ra lệnh, người làm giả giấy tờ và người trực tiếp gây ra cái chết có thể không phải cùng một người.', goal:'Tách bạch vai trò của Mai, Tâm và Hạnh. Xác định ai khởi xướng, ai tiếp tay và điều gì được chứng minh bằng tài liệu.', steps:['Đọc hồ sơ vụ bà Tâm.','Chọn nhiệm vụ phân biệt vai trò từng người.','Đối chiếu thư từ, tài chính, ghi âm và lời khai.','Chỉ kết luận trong giới hạn chứng cứ.'] },
-  5: { title:'Di chúc cuối cùng', intro:'Những mảnh ghép về ba cái chết, hồ sơ huyết thống và quyền thừa kế được đặt cạnh nhau. Luật sư Duy đã gửi một bản sao ra ngoài trước khi qua đời. Phong bì của ông Thành chỉ được mở khi mọi người biết mình thực sự là ai.', scene:'Người có quyền thừa kế không nhất thiết là người gây án. Và một cái chết chưa được chứng minh là án mạng thì không thể bị đưa vào cùng một kết luận.', goal:'Đưa ra phán quyết có căn cứ, phân biệt từng vụ việc và ghi rõ điều gì vẫn chưa thể xác minh.', steps:['Đọc toàn bộ chứng cứ đã mở.','Hoàn thành nhiệm vụ tổng kết nhóm.','Chọn kết luận cuối về nghi phạm, động cơ, diễn biến và chứng cứ.','Nộp phán quyết để GM khóa ván.'] }
+  1: {
+    title:'Đêm hồ sơ bị đánh tráo',
+    intro:'Ngày 12/12/2026, bốn người được mời đến Dinh Bạch Tùng để nghe công bố hồ sơ thừa kế của Vũ Bách. Trước giờ công bố, luật sư Trịnh Gia Bảo được phát hiện đã chết trong phòng lưu trữ. Đồng hồ dừng ở 22:43, camera mất tín hiệu, còn nhật ký cửa ghi nhận một lượt ra vào muộn bất thường.',
+    scene:'Một bức ảnh gia đình bị xé mất góc. Một bản di chúc có dấu sáp bị bóc. Trên mảnh giấy nhàu là bốn cái tên: Khải, Khang, Yên và Lam.',
+    goal:'Tái dựng những gì xảy ra trong đêm, xác định ai có cơ hội tiếp cận Gia Bảo và phân biệt chứng cứ thật với dấu vết bị dàn dựng.',
+    steps:['Đọc hồ sơ nhân vật và mục tiêu riêng của mình.','Mở các vật chứng và lời khai được phát cho bạn.','Nhận nhiệm vụ cá nhân hoặc nhiệm vụ chung.','Trao đổi với ba người còn lại, ghép các mốc thời gian.','Khi hoàn thành nhiệm vụ, đánh dấu hoàn thành để hệ thống ghi nhận điểm.']
+  },
+  2: {
+    title:'Hai đứa trẻ, hai hồ sơ',
+    intro:'Những giấy tờ hộ tịch tại Vạn Khang Group không khớp với sổ sinh của hai bệnh viện. Khải và Khang được cả gia đình tin là anh em sinh đôi, nhưng các dấu vết về ngày cấp lại, người ký và nơi sinh đang kể một câu chuyện khác.',
+    scene:'Một giấy khai sinh có thể hợp lệ trên giấy tờ mà vẫn che giấu một lịch sử khác. Một khoản thanh toán cũ và lá thư chưa gửi có thể làm đảo lộn cả gia phả.',
+    goal:'Tìm nguồn gốc của Khang, xác định ai đã can thiệp vào hồ sơ và dựng lại quan hệ huyết thống bằng ít nhất hai nguồn độc lập.',
+    steps:['Đọc vật chứng và lời khai mới của Hồi 2.','Đối chiếu giấy khai sinh với sổ sinh gốc.','Kiểm tra khoản thanh toán và người có quyền yêu cầu sửa hồ sơ.','Chia sẻ kết luận nhưng cân nhắc thời điểm tiết lộ bí mật riêng.']
+  },
+  3: {
+    title:'Người mất tích dưới nền nhà',
+    intro:'Một hồ sơ cũ dẫn cả nhóm đến khu nhà phụ bỏ hoang ở Việt Quang. Vũ Trọng, người được cho là đã rời khỏi gia đình năm 2019, có thể chưa từng rời đi. Một chuyến xe, hóa đơn sửa nền và khoang kỹ thuật bị xóa khỏi bản vẽ khiến vụ mất tích mang dáng dấp của một vụ án.',
+    scene:'Tài xế xác nhận chuyến đi nhưng không chứng kiến cuộc gặp. Người trông kho nhớ sai năm sửa chữa. Dưới nền bê tông có một khoảng trống không xuất hiện trên bản vẽ mới.',
+    goal:'Xác định thi thể, dựng lại lần cuối Trọng được nhìn thấy và chỉ ra giới hạn của từng lời khai.',
+    steps:['Mở các vật chứng và lời khai Hồi 3.','Ghép lịch trình chuyến xe với hóa đơn sửa chữa.','Đối chiếu sơ đồ cũ với ảnh hiện trường và hồ sơ pháp y.','Phân biệt người có mặt tại hiện trường với người trực tiếp gây án.']
+  },
+  4: {
+    title:'Người phụ nữ trong bức ảnh rách',
+    intro:'Một cái chết được ghi nhận là tai nạn vào năm 2000 bị xem xét lại. Hồ sơ của bà Ngọc Hòa, khoản tiền rút trước ngày bà chết và mảnh ảnh vừa tìm thấy cho thấy bà từng biết chuyện một đứa trẻ bị đổi danh tính.',
+    scene:'Người khởi xướng việc sửa hồ sơ, người giúp hoàn thiện giấy tờ và người có mặt trong đêm xảy ra cái chết không nhất thiết là cùng một người.',
+    goal:'Làm rõ vai trò của Cúc, Ngọc Hòa và người ký xác nhận hồ sơ; đồng thời xác định ai được lợi từ việc xóa một nhánh gia đình.',
+    steps:['Đọc hồ sơ vụ bà Ngọc Hòa.','Đối chiếu thư đòi tiền, sổ chi tiêu và bản ghi âm.','Tách biệt người ra lệnh, người tiếp tay và người trực tiếp gây án.','Không biến một lời khai chưa đầy đủ thành kết luận chắc chắn.']
+  },
+  5: {
+    title:'Bốn người, một gia phả bị xóa',
+    intro:'Bản sao hồ sơ được gửi ra ngoài gia đình đã quay trở lại. Di chúc tháng Hai có hai phiên bản, còn phong bì niêm phong của Vũ Bách chỉ được mở khi cả bốn người hiểu mình thực sự thuộc về nhánh nào.',
+    scene:'Quyền thừa kế không đồng nghĩa với vô tội. Bí mật huyết thống không tự động chứng minh động cơ giết người. Và một cái chết chưa đủ chứng cứ vẫn phải được để ngỏ.',
+    goal:'Đưa ra phán quyết cho từng vụ việc, xác định trách nhiệm dựa trên chứng cứ và quyết định những bí mật nào sẽ được công khai.',
+    steps:['Đọc lại toàn bộ vật chứng và lời khai đã mở.','Hoàn thành nhiệm vụ tổng kết của nhóm.','Cùng thống nhất kết luận cuối về nghi phạm, động cơ và diễn biến.','Mỗi người bỏ phiếu chuyển hồi; cần ít nhất 3/4 phiếu để mở bước tiếp theo.']
+  }
 };
 
 export function PlayerStory({ act, onJump }: { act:number; onJump:(id:string)=>void }) {
@@ -21,6 +51,6 @@ export function PlayerStory({ act, onJump }: { act:number; onJump:(id:string)=>v
       <button className={tab==='how'?'active':''} onClick={()=>setTab('how')}>Tôi phải làm gì?</button>
     </div>
     {tab==='story' ? <div className="story-copy"><p>{chapter.intro}</p><blockquote>{chapter.scene}</blockquote><strong>Mục tiêu hồi này</strong><p>{chapter.goal}</p></div> :
-      <div className="story-steps"><p className="muted">Cứ làm theo từng bước. Không cần tự đoán phải bấm vào đâu.</p>{chapter.steps.map((step,i)=><div className="story-step" key={step}><span>{i+1}</span><p>{step}</p></div>)}<div className="story-shortcuts"><button onClick={()=>onJump('player-missions')}>Đi tới nhiệm vụ</button><button onClick={()=>onJump('player-evidence')}>Xem vật chứng</button><button onClick={()=>onJump('player-witnesses')}>Xem lời khai</button></div></div>}
+      <div className="story-steps"><p className="muted">Bốn người tự điều tra và tự thống nhất kết luận. Không có quản trò đứng ngoài cuộc.</p>{chapter.steps.map((step,i)=><div className="story-step" key={step}><span>{i+1}</span><p>{step}</p></div>)}<div className="story-shortcuts"><button onClick={()=>onJump('player-missions')}>Đi tới nhiệm vụ</button><button onClick={()=>onJump('player-evidence')}>Xem vật chứng</button><button onClick={()=>onJump('player-witnesses')}>Xem lời khai</button></div></div>}
   </section>;
 }

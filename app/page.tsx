@@ -37,6 +37,7 @@ function EvidenceIllustration({ code }: { code: string }) {
 
 type PlayerWorkspace = {
   current_act: number;
+  character_key: string;
   profile: {
     name: string;
     role_label: string;

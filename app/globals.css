@@ -132,3 +132,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .gm-mission-review{display:grid;gap:8px;padding:10px 0;border-top:1px solid #49383a}
 .gm-mission-review label{display:grid;gap:5px;font-size:12px}
 .gm-mission-review input{width:100%;border:1px solid #5a4143;background:#100d0e;color:#f4eadc;border-radius:8px;padding:9px;font:inherit}
+
+
+.google-button{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;max-width:500px;min-height:46px;margin:0 0 15px;border:1px solid #74676a;border-radius:8px;background:#f7f5f2;color:#262020;font-size:13px;font-weight:700;cursor:pointer;transition:filter .15s}
+.google-button:hover{filter:brightness(.96)}
+.google-button:disabled{opacity:.6;cursor:not-allowed}
+.google-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#4285f4;font:700 17px Arial,sans-serif}
+.auth-divider{display:flex;align-items:center;gap:12px;max-width:500px;margin:0 0 15px;color:#9f9188;font-size:11px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#493238}

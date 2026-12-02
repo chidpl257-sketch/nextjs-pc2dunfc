@@ -32,7 +32,9 @@ type PlayerWorkspace = {
   character_key: CharacterKey;
   room_status: 'lobby' | 'active' | 'paused' | 'finished';
   current_act: number;
+  profile: { name: string; role_label: string; public_profile: { public: string; facts: [string,string][]; public_facts: string[] }; private_profile: { secret: string; goal: string } } | null;
   evidence: { id: string; evidence_code: string; title: string; act: number; content: Record<string, unknown>; acquired_at: string }[];
+  witness_statements: { id: string; code: string; title: string; act: number; speaker: string; speaker_role: string; time: string | null; text: string; links: string[]; acquired_at: string }[];
   missions: { id: string; mission_code: string; title: string; act: number; mission_type: string; description: string; status: string; awarded_points: number; updated_at: string }[];
 };
 
@@ -497,9 +499,12 @@ export default function Home() {
                       {workspaceTab === 'dossier' && (
                         <article className="workspace-card dossier-empty">
                           <p className="eyebrow">TẬP HỒ SƠ NHÂN VẬT</p>
-                          <h3>Hồ sơ riêng</h3>
-                          <p className="muted">Phần tiểu sử, quan hệ, bí mật và mục tiêu sẽ được hiển thị tại đây khi nội dung nhân vật được đưa vào ngân hàng dữ liệu chính thức.</p>
-                          <span className="locked-note">ĐANG CHỜ NẠP NỘI DUNG HỒ SƠ</span>
+                          <h3>{workspace.profile?.role_label ?? 'Hồ sơ riêng'}</h3>
+                          <p className="muted">{workspace.profile?.public_profile.public ?? 'Chưa có phần giới thiệu.'}</p>
+                          <div className="profile-facts">{(workspace.profile?.public_profile.facts ?? []).map(([label,value]) => <div className="profile-fact" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+                          <div className="profile-section"><p className="eyebrow">NHỮNG ĐIỀU NHÂN VẬT BIẾT</p><ul>{(workspace.profile?.public_profile.public_facts ?? []).map((fact,index) => <li key={index}>{fact}</li>)}</ul></div>
+                          <div className="profile-secret"><p className="eyebrow">BÍ MẬT CÁ NHÂN</p><p>{workspace.profile?.private_profile.secret}</p></div>
+                          <div className="profile-section"><p className="eyebrow">MỤC TIÊU</p><p>{workspace.profile?.private_profile.goal}</p></div>
                         </article>
                       )}
                       {workspaceTab === 'evidence' && (
@@ -511,6 +516,7 @@ export default function Home() {
                               <p className="muted">{typeof item.content?.description === 'string' ? item.content.description : 'Tài liệu đã được cấp cho hồ sơ cá nhân.'}</p>
                             </article>
                           )) : <article className="workspace-card empty-state"><p className="eyebrow">KHO BẰNG CHỨNG</p><h3>Chưa có tài liệu</h3><p className="muted">Bằng chứng sẽ xuất hiện tại đây khi quản trò phát hành cho nhân vật.</p></article>}
+                          {workspace.witness_statements.length > 0 && <><p className="eyebrow witness-heading">LỜI KHAI ĐÃ NHẬN</p>{workspace.witness_statements.map((item) => <article className="workspace-card record-card" key={item.id}><span className="record-code">{item.code} · CHẶNG {item.act}</span><h3>{item.title}</h3><p className="muted">{item.speaker} · {item.speaker_role} · {item.time}</p><p>{item.text}</p></article>)}</>}
                         </div>
                       )}
                       {workspaceTab === 'missions' && (

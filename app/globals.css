@@ -201,7 +201,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .story-scene-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#100c0be8,transparent 72%)}
 .story-scene-image span{position:absolute;z-index:1;left:16px;bottom:14px;color:#f1d9b3;font:italic 18px Georgia,serif;text-shadow:0 2px 8px #000}
 .story-scene-image.act-1{background-image:url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1400&q=80')}
-.story-scene-image.act-2{background-image:url('https://images.unsplash.com/photo-1455390582262-044c тоже?auto=format&fit=crop&w=1400&q=80')}
+.story-scene-image.act-2{background-image:url('https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1400&q=80')}
 .story-scene-image.act-3{background-image:url('https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1400&q=80')}
 .story-scene-image.act-4{background-image:url('https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1400&q=80')}
 .story-scene-image.act-5{background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80')}

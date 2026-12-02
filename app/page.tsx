@@ -72,6 +72,7 @@ export default function Home() {
   const [playerWorkspace, setPlayerWorkspace] = useState<PlayerWorkspace | null>(null);
   const [loadingPlayerWorkspace, setLoadingPlayerWorkspace] = useState(false);
   const [playerVerdict, setPlayerVerdict] = useState<PlayerVerdict | null>(null);
+  const [storyDecisions, setStoryDecisions] = useState<{results:Array<{act:number;choice_key:string;vote_count:number;consequence:string}>;my_votes:Record<string,string>;counts:Record<string,Record<string,number>>}>({results:[],my_votes:{},counts:{}});
   const [verdictDraft, setVerdictDraft] = useState({ suspect: '', motive: '', method: '', evidence: '', unresolved: '' });
 
   useEffect(() => {
@@ -314,6 +315,26 @@ export default function Home() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function refreshStoryDecisions(roomId: string) {
+    const { data, error } = await supabase.rpc('get_story_decisions', { p_room_id: roomId });
+    if (!error && data) setStoryDecisions(data as typeof storyDecisions);
+  }
+
+  async function handleStoryDecision(choiceKey: string) {
+    if (!lobby) return;
+    setBusy(true); setMessage(''); setErrorMessage('');
+    try {
+      const { data, error } = await supabase.rpc('cast_story_decision', { p_room_id: lobby.room_id, p_choice_key: choiceKey });
+      if (error) throw error;
+      await refreshStoryDecisions(lobby.room_id);
+      const result = data as {resolved:boolean; votes:Record<string,number>; consequence?:string};
+      const count = Object.values(result.votes ?? {}).reduce((a,b)=>a+b,0);
+      setMessage(result.resolved ? 'Lựa chọn của cả nhóm đã được chốt. Hậu quả sẽ đi theo nhóm đến các hồi sau.' : `Đã ghi nhận phiếu. Hiện có ${count}/4 người đã bỏ phiếu; cần 3 phiếu cùng phương án để chốt.`);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Không thể ghi nhận lựa chọn.');
+    } finally { setBusy(false); }
   }
 
   async function handleVoteToAdvance() {
@@ -568,7 +589,7 @@ export default function Home() {
               ) : (lobby.status === 'active' || lobby.status === 'finished') ? (
                 <div className="player-waiting player-workspace">
                   <div className="act-vote-panel"><div><strong>Biểu quyết chuyển hồi</strong><p className="muted">Ít nhất 3/4 người chơi phải đồng ý để mở hồi tiếp theo.</p></div><button className="secondary-button" onClick={handleVoteToAdvance} disabled={busy || lobby.current_act >= 5}>Đồng ý sang hồi tiếp</button></div>
-                  <PlayerStory act={playerWorkspace?.current_act ?? lobby.current_act} onJump={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+                  <PlayerStory act={playerWorkspace?.current_act ?? lobby.current_act} decisions={storyDecisions} onDecision={handleStoryDecision} busy={busy} onJump={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
                   {loadingPlayerWorkspace && !playerWorkspace ? <div className="lobby-loading"><span className="spinner" /> Đang mở hồ sơ riêng…</div> : playerWorkspace ? (
                     <>
                       <p className="eyebrow">HỒ SƠ CÁ NHÂN · HỒI {playerWorkspace.current_act}</p>

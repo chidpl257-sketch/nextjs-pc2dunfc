@@ -583,20 +583,20 @@ export default function Home() {
                         {playerWorkspace.current_act >= 5 || lobby.status === 'finished' ? (
                           <>
                             {playerVerdict?.locked && <p className="verdict-locked">Kết luận đã được GM khóa. Không thể chỉnh sửa.</p>}
-                            <label>Ai là người đứng sau sự việc?
-                              <textarea value={verdictDraft.suspect} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, suspect: e.target.value })} rows={2} placeholder="Nêu tên nhân vật hoặc những người liên quan…" />
+                            <label>Ai là người chịu trách nhiệm trong vụ Duy?
+                              <select value={verdictDraft.suspect} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, suspect: e.target.value })}><option value="">Chọn một đáp án</option>{['Trần Ngọc Diệp','Nguyễn Hoàng Minh','Hoàng An','Bảo Châu','Chưa đủ chứng cứ'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>
-                            <label>Động cơ là gì?
-                              <textarea value={verdictDraft.motive} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, motive: e.target.value })} rows={2} placeholder="Giải thích động cơ mà mày suy luận…" />
+                            <label>Động cơ chính là gì?
+                              <select value={verdictDraft.motive} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, motive: e.target.value })}><option value="">Chọn một đáp án</option>{['Tranh chấp di chúc và quyền thừa kế','Che giấu bí mật huyết thống','Trả thù cá nhân','Bịt đầu mối về hồ sơ gia đình','Chưa đủ chứng cứ'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>
-                            <label>Chuyện gì đã xảy ra, bằng cách nào?
-                              <textarea value={verdictDraft.method} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, method: e.target.value })} rows={3} placeholder="Mô tả diễn biến và cách thức…" />
+                            <label>Diễn biến phù hợp nhất với chứng cứ?
+                              <select value={verdictDraft.method} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, method: e.target.value })}><option value="">Chọn một đáp án</option>{['Cuộc gặp cuối cùng bị khai sai thời gian; đồng hồ bị chỉnh','Nạn nhân tử vong đúng 22:17 như đồng hồ ghi','Có người đột nhập từ cửa chính sau khi camera tắt','Chưa đủ dữ kiện để tái dựng'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>
-                            <label>Vật chứng/lời khai nào chứng minh kết luận?
-                              <textarea value={verdictDraft.evidence} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, evidence: e.target.value })} rows={3} placeholder="Dẫn mã vật chứng, lời khai và mối liên hệ…" />
+                            <label>Nhóm chứng cứ nào hỗ trợ kết luận?
+                              <select value={verdictDraft.evidence} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, evidence: e.target.value })}><option value="">Chọn một đáp án</option>{['Lịch hẹn, đồng hồ và lời khai về cuộc gặp','Chỉ bản nháp di chúc','Chỉ dấu son trên ly nước','Chưa có chứng cứ đủ mạnh'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>
                             <label>Điểm nào vẫn chưa thể giải thích? (không bắt buộc)
-                              <textarea value={verdictDraft.unresolved} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, unresolved: e.target.value })} rows={2} placeholder="Những nghi vấn còn bỏ ngỏ…" />
+                              <select value={verdictDraft.unresolved} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, unresolved: e.target.value })}><option value="">Chưa chọn</option>{['Danh tính người trong ảnh bị xé','Ai đã mượn thẻ khách','Thời điểm tử vong chính xác','Không còn điểm chưa rõ'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>
                             <div className="gm-button-row">
                               <button className="primary-button" disabled={busy || playerVerdict?.locked || !verdictDraft.suspect.trim() || !verdictDraft.motive.trim() || !verdictDraft.method.trim() || !verdictDraft.evidence.trim()} onClick={handleSubmitVerdict}>{busy ? 'Đang nộp…' : playerVerdict ? 'Cập nhật kết luận' : 'Nộp kết luận cuối'}</button>

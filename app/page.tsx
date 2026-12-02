@@ -483,6 +483,15 @@ export default function Home() {
       <p className="eyebrow">HỒ SƠ MẬT · MULTIPLAYER GAME</p>
       <h1>GIA PHẢ MÁU</h1>
       <p className="lead">Một gia tộc. Nhiều lời khai. Không ai có cùng một sự thật.</p>
+      <section className="estate-cover" aria-label="Dinh Bạch Tùng">
+        <div className="estate-cover-copy">
+          <span className="estate-stamp">HỒ SƠ 12 · 12 · 2026</span>
+          <p className="eyebrow">DINH BẠCH TÙNG · HỒ SƠ GIA TỘC</p>
+          <h2>Trong căn nhà này,<br/>không có bí mật nào chết yên.</h2>
+          <p>Những tờ gia phả đã bị sửa. Một người đã chết. Bốn người còn sống đều đang giữ một phần sự thật.</p>
+        </div>
+        <div className="estate-cover-caption">BẮC BỘ · 22:43 · MƯA ĐÊM</div>
+      </section>
 
       {!session ? (
         <section className="panel auth-panel">
@@ -595,19 +604,20 @@ export default function Home() {
                       <p className="eyebrow">HỒ SƠ CÁ NHÂN · HỒI {playerWorkspace.current_act}</p>
                       <h3>{playerWorkspace.profile.name}</h3>
                       <p className="muted">{playerWorkspace.profile.role_label}</p>
+                      <section className="character-dossier-banner"><div className="dossier-monogram">{playerWorkspace.profile.name.slice(0,1)}</div><div><span className="eyebrow">HỒ SƠ NHÂN VẬT · ĐANG MỞ</span><h3>{playerWorkspace.profile.name}</h3><p>{playerWorkspace.profile.role_label}</p></div></section>
                       <section className="workspace-section"><h4>Danh tính công khai</h4><p>{playerWorkspace.profile.public_profile?.public}</p>
                         {playerWorkspace.profile.public_profile?.facts?.map(([label, value]) => <p className="workspace-fact" key={label}><strong>{label}:</strong> {value}</p>)}
                       </section>
                       <section className="workspace-section private-dossier"><h4>Mục tiêu riêng</h4><p>{playerWorkspace.profile.private_profile?.goal}</p><h4>Bí mật nhân vật</h4><p>{playerWorkspace.profile.private_profile?.secret}</p></section>
                       <div className="workspace-grid">
-                        <section className="workspace-section" id="player-evidence"><h4>Vật chứng ({playerWorkspace.evidence?.length ?? 0})</h4>
-                          {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <details className="workspace-item clue-accordion" key={item.id}><summary><strong>{item.evidence_code} · {item.title}</strong><span>Mở manh mối ▾</span></summary><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}</details>) : <p className="muted">Chưa nhận được vật chứng.</p>}
+                        <section className="workspace-section evidence-library" id="player-evidence"><h4>Vật chứng ({playerWorkspace.evidence?.length ?? 0})</h4><p className="section-intro">Mỗi vật chứng là một mảnh ghép. Đừng nhầm thứ được nhìn thấy với điều đã được chứng minh.</p>
+                          {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <details className="workspace-item clue-accordion evidence-card" key={item.id}><summary><span className="evidence-thumb"><i>{item.evidence_code.slice(0,1)}</i></span><span className="evidence-card-copy"><strong>{item.evidence_code} · {item.title}</strong><small>HỒ SƠ VẬT CHỨNG · HỒI {item.act}</small></span><span className="evidence-open">Mở ▾</span></summary><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}</details>) : <p className="muted">Chưa nhận được vật chứng.</p>}
                         </section>
-                        <section className="workspace-section" id="player-witnesses"><h4>Lời khai ({playerWorkspace.witness_statements?.length ?? 0})</h4>
+                        <section className="workspace-section witness-library" id="player-witnesses"><h4>Lời khai ({playerWorkspace.witness_statements?.length ?? 0})</h4><p className="section-intro">Lời khai có thể đúng một phần, sai một phần, hoặc bị giới hạn bởi điều người nói thực sự biết.</p>
                           {playerWorkspace.witness_statements?.length ? playerWorkspace.witness_statements.map((item) => <details className="workspace-item clue-accordion" key={item.id}><summary><strong>{item.code} · {item.title}</strong><span>Đọc lời khai ▾</span></summary><small>{item.speaker} · {item.speaker_role} · {item.time}</small><p>{item.text}</p></details>) : <p className="muted">Chưa có lời khai.</p>}
                         </section>
                       </div>
-                      <section className="workspace-section" id="player-missions"><h4>Nhiệm vụ ({playerWorkspace.missions?.length ?? 0})</h4>
+                      <section className="workspace-section mission-board" id="player-missions"><h4>Bảng nhiệm vụ ({playerWorkspace.missions?.length ?? 0})</h4><p className="section-intro">Theo dõi việc cần làm, điều kiện hoàn thành và điểm được ghi nhận.</p>
                         {playerWorkspace.missions?.length ? playerWorkspace.missions.map((item) => <article className="workspace-item mission-player-card" key={item.player_mission_id}>
                           <div className="mission-card-heading"><strong>{item.mission_code} · {item.title}</strong><span className={`mission-status status-${item.status}`}>{({ locked: 'Đang khóa', available: 'Có thể nhận', in_progress: 'Đang thực hiện', submitted: 'Đã gửi', completed: 'Đã hoàn thành', failed: 'Chưa đạt' } as Record<string, string>)[item.status] ?? item.status}</span></div>
                           <p>{item.description}</p>

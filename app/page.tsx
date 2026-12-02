@@ -243,32 +243,11 @@ export default function Home() {
     setMessage('');
     setErrorMessage('');
     try {
-      // The rooms_gm_update RLS policy is the authority check; no host_user_id is exposed.
-      const { data: updatedRoom, error: roomError } = await supabase
-        .from('rooms')
-        .update({ status: 'active' })
-        .eq('id', lobby.room_id)
-        .eq('status', 'lobby')
-        .select('id')
-        .maybeSingle();
-      if (roomError) throw roomError;
-      if (!updatedRoom) throw new Error('Chỉ GM của phòng mới có thể bắt đầu, và phòng phải đang ở trạng thái chờ.');
-
-      // create_room() already creates this row; update it rather than granting browser INSERT.
-      const { error: stateError } = await supabase
-        .from('game_state')
-        .update({ phase: 'act_1', updated_at: new Date().toISOString() })
-        .eq('room_id', lobby.room_id);
-      if (stateError) {
-        // Best-effort rollback so the room does not remain active without its first phase.
-        await supabase
-          .from('rooms')
-          .update({ status: 'lobby' })
-          .eq('id', lobby.room_id);
-        throw stateError;
-      }
-
-      setMessage('Đã bắt đầu game. Phòng chuyển sang trạng thái đang chơi.');
+      // Atomic server-side start validates four unique characters, seeds room content,
+      // creates player progress, activates Act 1 and releases its starting material.
+      const { error } = await supabase.rpc('start_room', { p_room_id: lobby.room_id });
+      if (error) throw error;
+      setMessage('Đã bắt đầu Gia Phả Máu. Hồi 1 và hồ sơ riêng đã được mở cho từng người chơi.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Không thể bắt đầu game.');
     } finally {

@@ -226,3 +226,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .mission-player-card .mission-card-heading strong{font:17px Georgia,serif;color:#f0dfc7}
 .story-hub{background:linear-gradient(145deg,#241a17,#171214);border-color:#73543d}
 @media(max-width:680px){.estate-cover{min-height:300px}.estate-cover-copy{padding:28px 22px 44px}.estate-cover-caption{font-size:8px}.story-scene-image{min-height:170px}.character-dossier-banner{align-items:flex-start}}
+
+
+.reveal-evidence-button{margin:8px 8px 6px;font-size:11px;padding:9px 12px}
+.estate-floorplan{margin:14px 0 20px;padding:14px;border:1px solid #5e4836;border-radius:12px;background:linear-gradient(145deg,#211916,#171314)}
+.floorplan-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:11px;color:#d9bd8f;font-size:9px;letter-spacing:.15em}
+.floorplan-heading small{color:#8e7b69;font-size:8px;letter-spacing:.08em}
+.floorplan-grid{display:grid;grid-template-columns:1fr 1.5fr 1fr;grid-template-rows:62px 78px;gap:6px;padding:8px;border:1px dashed #72563e;background:repeating-linear-gradient(45deg,#2c211a 0 7px,#30241c 7px 8px)}
+.floor-room{display:grid;place-items:center;padding:8px;text-align:center;border:1px solid #6c5540;background:linear-gradient(145deg,#59432f,#33271f);color:#e7d3b3;font:12px Georgia,serif}
+.room-ancestral{grid-column:1;grid-row:1}
+.room-main{grid-column:2;grid-row:1 / 3;background:linear-gradient(145deg,#715638,#3d2d20);font-size:16px}
+.room-archive{grid-column:3;grid-row:1;border-color:#a77a46;background:linear-gradient(145deg,#6b3d2d,#301d1a);box-shadow:inset 0 0 0 2px #a77a4622}
+.room-kitchen{grid-column:1;grid-row:2}
+.room-courtyard{grid-column:3;grid-row:2;background:linear-gradient(145deg,#3a4935,#1f2c22)}
+.room-annex{display:none}
+.estate-floorplan>p{margin:10px 0 0;color:#a99989;font-size:10px;line-height:1.5}
+.estate-floorplan>p strong{color:#e6c58e}
+@media(max-width:520px){.floorplan-heading{flex-direction:column}.floorplan-grid{grid-template-rows:54px 68px}.floor-room{font-size:10px}}

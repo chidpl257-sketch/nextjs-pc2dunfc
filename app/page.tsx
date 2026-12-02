@@ -369,7 +369,7 @@ export default function Home() {
       const { data, error: workspaceError } = await supabase.rpc('get_my_player_workspace', { p_room_id: lobby.room_id });
       if (workspaceError) throw workspaceError;
       setPlayerWorkspace(data as PlayerWorkspace);
-      setMessage(nextStatus === 'in_progress' ? 'Đã nhận nhiệm vụ và bắt đầu thực hiện.' : 'Đã gửi nhiệm vụ. Kết quả sẽ được hệ thống ghi nhận.');
+      setMessage(nextStatus === 'in_progress' ? 'Đã nhận nhiệm vụ và bắt đầu thực hiện.' : 'Đã hoàn thành nhiệm vụ. Hệ thống đã tự cộng điểm.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Không thể cập nhật nhiệm vụ.');
     } finally {
@@ -390,7 +390,7 @@ export default function Home() {
       });
       if (error) throw error;
       setPlayerVerdict({ answers, submitted_at: new Date().toISOString(), locked: false });
-      setMessage('Đã nộp kết luận cuối. Mày vẫn có thể chỉnh sửa cho đến khi GM khóa bài.');
+      setMessage('Đã lưu kết luận cuối. Mày có thể cập nhật trước khi kết thúc ván.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Không thể nộp kết luận.');
     } finally {
@@ -588,12 +588,12 @@ export default function Home() {
                       </div>
                       <section className="workspace-section" id="player-missions"><h4>Nhiệm vụ ({playerWorkspace.missions?.length ?? 0})</h4>
                         {playerWorkspace.missions?.length ? playerWorkspace.missions.map((item) => <article className="workspace-item mission-player-card" key={item.player_mission_id}>
-                          <div className="mission-card-heading"><strong>{item.mission_code} · {item.title}</strong><span className={`mission-status status-${item.status}`}>{({ locked: 'Đang khóa', available: 'Có thể nhận', in_progress: 'Đang thực hiện', submitted: 'Chờ GM duyệt', completed: 'Đã hoàn thành', failed: 'Chưa đạt' } as Record<string, string>)[item.status] ?? item.status}</span></div>
+                          <div className="mission-card-heading"><strong>{item.mission_code} · {item.title}</strong><span className={`mission-status status-${item.status}`}>{({ locked: 'Đang khóa', available: 'Có thể nhận', in_progress: 'Đang thực hiện', submitted: 'Đã gửi', completed: 'Đã hoàn thành', failed: 'Chưa đạt' } as Record<string, string>)[item.status] ?? item.status}</span></div>
                           <p>{item.description}</p>
                           <small>Hồi {item.act} · {item.mission_type} · Điểm tối đa: {item.max_points}</small>
                           {item.status === 'available' && <button className="secondary-button mission-action" disabled={busy} onClick={() => handlePlayerMissionAction(item.player_mission_id, 'in_progress')}>Nhận nhiệm vụ</button>}
-                          {item.status === 'in_progress' && <button className="primary-button mission-action" disabled={busy} onClick={() => handlePlayerMissionAction(item.player_mission_id, 'submitted')}>Gửi GM xác nhận hoàn thành</button>}
-                          {item.status === 'submitted' && <p className="muted mission-pending">Đã gửi yêu cầu hoàn thành. Chờ quản trò kiểm tra.</p>}
+                          {item.status === 'in_progress' && <button className="primary-button mission-action" disabled={busy} onClick={() => handlePlayerMissionAction(item.player_mission_id, 'submitted')}>Đánh dấu hoàn thành</button>}
+                          {item.status === 'submitted' && <p className="muted mission-pending">Đã ghi nhận yêu cầu hoàn thành.</p>}
                           {(item.status === 'completed' || item.status === 'failed') && <p className="mission-award">Điểm được duyệt: {item.awarded_points}/{item.max_points}</p>}
                         </article>) : <p className="muted">Chưa có nhiệm vụ.</p>}
                       </section>
@@ -602,7 +602,7 @@ export default function Home() {
                         <h4>Kết luận điều tra</h4>
                         {playerWorkspace.current_act >= 5 || lobby.status === 'finished' ? (
                           <>
-                            {playerVerdict?.locked && <p className="verdict-locked">Kết luận đã được GM khóa. Không thể chỉnh sửa.</p>}
+                            {playerVerdict?.locked && <p className="verdict-locked">Kết luận đã khóa. Không thể chỉnh sửa.</p>}
                             <label>Ai là người chịu trách nhiệm trong vụ Duy?
                               <select value={verdictDraft.suspect} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, suspect: e.target.value })}><option value="">Chọn một đáp án</option>{['Trần Ngọc Diệp','Nguyễn Hoàng Minh','Hoàng An','Bảo Châu','Chưa đủ chứng cứ'].map(x=><option key={x} value={x}>{x}</option>)}</select>
                             </label>

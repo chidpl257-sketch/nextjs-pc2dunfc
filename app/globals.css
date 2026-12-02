@@ -1,0 +1,70 @@
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#100d0e;color:#eee4d4;font-family:Inter,system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% -20%,#342024 0%,#100d0e 55%)}
+button,input{font:inherit}
+.shell{max-width:980px;margin:0 auto;padding:54px 22px 72px}
+.eyebrow{color:#c6a46a;letter-spacing:.2em;font-size:10px;font-weight:750;margin:0 0 10px}
+h1{font:500 clamp(38px,8vw,68px) Georgia,serif;letter-spacing:.06em;margin:12px 0}
+.lead{color:#b7a99c;margin:0 0 30px;line-height:1.6}
+.panel{margin-top:24px;padding:26px;border:1px solid #493238;border-radius:16px;background:linear-gradient(145deg,#21191b,#171214);box-shadow:0 18px 50px #0004}
+.panel h2{font:26px Georgia;margin:2px 0 6px}
+.panel h3{font:21px Georgia;margin:8px 0 10px}
+.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}
+.muted{color:#b7a99c;font-size:13px;line-height:1.55;margin:7px 0 15px;overflow-wrap:anywhere}
+.mode-switch{display:flex;gap:4px;padding:4px;border:1px solid #493238;border-radius:9px;background:#110e0f}
+.mode-switch button,.quiet-button{border:0;color:#b7a99c;background:transparent;padding:9px 12px;border-radius:6px;cursor:pointer;font-size:12px}
+.mode-switch button.selected{background:#45302c;color:#f5dfbb}
+.form-grid{display:grid;gap:15px;max-width:500px}
+label{display:grid;gap:7px;color:#d9cbbb;font-size:13px}
+input{width:100%;border:1px solid #5a4143;background:#100d0e;color:#f4eadc;border-radius:8px;padding:12px 13px;outline:none}
+input:focus{border-color:#c6a46a;box-shadow:0 0 0 2px #c6a46a22}
+input::placeholder{color:#74686a}
+.primary-button,.secondary-button{border:1px solid #b18d58;border-radius:8px;padding:12px 16px;cursor:pointer;font-weight:650;font-size:13px;transition:.15s}
+.primary-button{background:#b18d58;color:#160f0d}
+.secondary-button{background:#322326;color:#ecd8b9;border-color:#6e4f45}
+.primary-button:hover,.secondary-button:hover{filter:brightness(1.1)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.quiet-button{border:1px solid #594348}
+.note{margin-top:20px;padding:12px 14px;border-left:3px solid #c6a46a;background:#2a2020;color:#d8c9b7;font-size:12px;line-height:1.6}
+.display-name{max-width:450px;margin:0 0 22px}
+.room-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.room-card{border:1px solid #493238;border-radius:12px;padding:20px;background:#181315;display:flex;flex-direction:column;align-items:stretch}
+.room-card .primary-button,.room-card .secondary-button{margin-top:auto}
+.room-card input{margin:3px 0 12px;text-transform:uppercase;letter-spacing:.12em}
+.status-message,.error-message{padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.5;margin-top:16px}
+.status-message{background:#18251e;border:1px solid #385a43;color:#b9e0c4}
+.error-message{background:#2b1718;border:1px solid #81454a;color:#f2b9bc;overflow-wrap:anywhere}
+.footer-note{margin-top:28px;color:#7e7070;font-size:11px;letter-spacing:.06em}
+.lobby-code-card{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #80633e;border-radius:12px;background:#241c18;padding:20px;margin:8px 0 16px}
+.lobby-code{font:600 clamp(26px,5vw,38px) Georgia,serif;letter-spacing:.18em;color:#e6c58e;overflow-wrap:anywhere}
+.lobby-code-card .muted{margin-bottom:0}
+.lobby-meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 26px}
+.meta-card{padding:14px;border:1px solid #493238;border-radius:10px;background:#181315;display:grid;gap:8px}
+.meta-card span{font-size:11px;color:#a99a8c}
+.meta-card strong{font-size:12px;letter-spacing:.06em;color:#e7d6bd}
+.roster-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.roster-heading h3{margin:0}
+.member-count{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;margin-left:5px;border-radius:50%;background:#46302b;color:#f1d6ac;font:600 12px system-ui}
+.sync-indicator{display:flex;align-items:center;gap:7px;color:#9ec7a8;font-size:11px;white-space:nowrap}
+.sync-indicator i{width:7px;height:7px;border-radius:50%;background:#83c995;box-shadow:0 0 0 3px #83c99522}
+.roster-list{border:1px solid #493238;border-radius:12px;overflow:hidden;background:#181315}
+.roster-row{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid #38272b}
+.roster-row:last-child{border-bottom:0}
+.avatar-mark{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:50%;background:#46302b;color:#e9cfaa;font:600 15px Georgia,serif}
+.roster-person{display:grid;gap:4px;min-width:0;flex:1}
+.roster-person strong{font-size:13px;color:#f0e3d2;overflow-wrap:anywhere}
+.roster-person span{font-size:11px;color:#9f9188}
+.role-pill{font-size:9px;letter-spacing:.09em;padding:6px 8px;border:1px solid #5a4143;border-radius:20px;color:#c7b6a7;white-space:nowrap}
+.gm-pill{border-color:#987849;background:#33281d;color:#e8c995}
+.gm-controls,.player-waiting{margin-top:18px;padding:18px;border:1px solid #5f483d;border-radius:12px;background:#21191a}
+.gm-controls{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.gm-controls h3,.player-waiting h3{margin:2px 0 6px}
+.gm-controls .muted,.player-waiting .muted{margin-bottom:0}
+.start-button{min-width:220px;flex:0 0 auto}
+.room-id-note{margin:14px 0 0;color:#75696a;font-size:10px;overflow-wrap:anywhere}
+.text-button{margin-top:18px;padding:8px 0;border:0;background:none;color:#bba17c;font-size:12px;cursor:pointer}
+.text-button:hover{text-decoration:underline}
+.lobby-loading{display:flex;align-items:center;gap:11px;padding:30px 4px;color:#c9b8a6;font-size:13px}
+.spinner{width:16px;height:16px;border:2px solid #624b3b;border-top-color:#d2af75;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:680px){.shell{padding:34px 16px 52px}.panel{padding:19px}.panel-heading{flex-direction:column}.room-grid{grid-template-columns:1fr}.mode-switch{width:100%}.mode-switch button{flex:1}.lobby-code-card,.gm-controls{align-items:stretch;flex-direction:column}.lobby-meta-grid{grid-template-columns:1fr}.start-button{width:100%;min-width:0}.roster-heading{align-items:flex-start;flex-direction:column}.role-pill{font-size:8px;padding:5px 6px}}

@@ -319,6 +319,23 @@ export default function Home() {
     }
   }
 
+  async function handleReleaseCurrentAct() {
+    if (!lobby || lobby.my_role !== 'gm' || !session || lobby.status !== 'active') return;
+    setBusy(true);
+    setMessage('');
+    setErrorMessage('');
+    try {
+      const { data, error } = await supabase.rpc('release_current_act_content', { p_room_id: lobby.room_id });
+      if (error) throw error;
+      const result = data as { act: number; player_evidence_added: number; player_missions_added: number };
+      setMessage(`Đã phát hành Hồi ${result.act}: ${result.player_evidence_added} lượt cấp bằng chứng và ${result.player_missions_added} lượt giao nhiệm vụ.`);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Không thể phát hành nội dung hồi.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleStartRoom() {
     if (!lobby || lobby.my_role !== 'gm' || !session) return;
     setBusy(true);
@@ -549,9 +566,15 @@ export default function Home() {
                     <p className="muted">Người chơi tự chọn nhân vật. Chỉ bắt đầu được khi đủ 4 người và mỗi nhân vật được chọn đúng một lần.</p>
                     <p className="roster-readiness">{lobby.members.filter((member) => member.role === 'player' && member.character_key).length}/4 nhân vật đã được chọn</p>
                   </div>
-                  <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby' || lobby.members.filter((member) => member.role === 'player' && member.character_key).length !== 4 || lobby.members.filter((member) => member.role === 'player').length !== 4}>
-                    {busy ? 'Đang xử lý…' : lobby.status === 'lobby' ? 'Bắt đầu Gia Phả Máu' : 'Đã bắt đầu'}
-                  </button>
+                  {lobby.status === 'lobby' ? (
+                    <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.members.filter((member) => member.role === 'player' && member.character_key).length !== 4 || lobby.members.filter((member) => member.role === 'player').length !== 4}>
+                      {busy ? 'Đang xử lý…' : 'Bắt đầu Gia Phả Máu'}
+                    </button>
+                  ) : (
+                    <button className="primary-button start-button" onClick={handleReleaseCurrentAct} disabled={busy || lobby.status !== 'active'}>
+                      {busy ? 'Đang xử lý…' : 'Phát hành nội dung Hồi hiện tại'}
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="player-waiting">

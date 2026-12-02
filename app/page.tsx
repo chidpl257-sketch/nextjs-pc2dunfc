@@ -31,7 +31,7 @@ type PlayerWorkspace = {
   };
   evidence: Array<{ id: string; evidence_code: string; title: string; act: number; visibility?: string; is_shared?: boolean; content: { description?: string; location?: string; hint?: string } }>;
   witness_statements: Array<{ id: string; code: string; title: string; speaker: string; speaker_role: string; time?: string; text: string }>;
-  missions: Array<{ id: string; player_mission_id: string; mission_code: string; title: string; act: number; mission_type: string; description: string; status: string; awarded_points: number; max_points: number; attempt_count?: number }>;
+  missions: Array<{ id: string; player_mission_id: string; mission_code: string; title: string; act: number; mission_type: string; description: string; status: string; awarded_points: number; max_points: number; attempt_count?: number; answer_options?: Array<{id:string;label:string}> }>;
 };
 type PlayerVerdict = { answers: Record<string, string>; submitted_at: string; locked: boolean };
 type LobbyData = {
@@ -74,7 +74,7 @@ export default function Home() {
   const [playerVerdict, setPlayerVerdict] = useState<PlayerVerdict | null>(null);
   const [storyDecisions, setStoryDecisions] = useState<{results:Array<{act:number;choice_key:string;vote_count:number;consequence:string}>;my_votes:Record<string,string>;counts:Record<string,Record<string,number>>;branch_clues:Array<{act:number;title:string;text:string}>}>({results:[],my_votes:{},counts:{},branch_clues:[]});
   const [verdictDraft, setVerdictDraft] = useState({ suspect: '', motive: '', method: '', evidence: '', unresolved: '' });
-  const [missionEvidenceSelections, setMissionEvidenceSelections] = useState<Record<string,string[]>>({});
+  const [missionAnswerSelections, setMissionAnswerSelections] = useState<Record<string,string>>({});
 
   useEffect(() => {
     let alive = true;
@@ -415,14 +415,14 @@ export default function Home() {
 
   async function handleSubmitMission(playerMissionId: string) {
     if (!lobby || !playerWorkspace) return;
-    const evidenceCodes = missionEvidenceSelections[playerMissionId] ?? [];
-    if (!evidenceCodes.length) { setErrorMessage('Chọn ít nhất một vật chứng trước khi nộp.'); return; }
+    const answerKey = missionAnswerSelections[playerMissionId];
+    if (!answerKey) { setErrorMessage('Chọn một đáp án trước khi nộp.'); return; }
     setBusy(true); setMessage(''); setErrorMessage('');
     try {
       const { data, error } = await supabase.rpc('submit_player_mission', {
         p_room_id: lobby.room_id,
         p_player_mission_id: playerMissionId,
-        p_evidence_codes: evidenceCodes,
+        p_answer_key: missionAnswerSelections[playerMissionId],
       });
       if (error) throw error;
       const result = data as {correct:boolean;attempts_used:number;attempts_remaining:number;locked:boolean;awarded_points:number;feedback:string};
@@ -435,7 +435,7 @@ export default function Home() {
           ? 'Đã hết 3 lần nộp. Nhiệm vụ khóa và nhận 0 điểm.'
           : `Chưa chính xác. Đã dùng ${result.attempts_used}/3 lượt, còn ${result.attempts_remaining} lượt. Hãy đối chiếu lại chứng cứ.`);
       if (result.correct || result.locked) {
-        setMissionEvidenceSelections((old) => ({ ...old, [playerMissionId]: [] }));
+        setMissionAnswerSelections((old) => { const next = { ...old }; delete next[playerMissionId]; return next; });
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Không thể chấm nhiệm vụ.');
@@ -661,40 +661,28 @@ export default function Home() {
                           {playerWorkspace.witness_statements?.length ? playerWorkspace.witness_statements.map((item) => <details className="workspace-item clue-accordion" key={item.id}><summary><strong>{item.code} · {item.title}</strong><span>Đọc lời khai ▾</span></summary><small>{item.speaker} · {item.speaker_role} · {item.time}</small><p>{item.text}</p></details>) : <p className="muted">Chưa có lời khai.</p>}
                         </section>
                       </div>
-                      <section className="workspace-section mission-board" id="player-missions"><h4>Bảng nhiệm vụ ({playerWorkspace.missions?.length ?? 0})</h4><p className="section-intro">Theo dõi việc cần làm, điều kiện hoàn thành và điểm được ghi nhận.</p>
-                        {playerWorkspace.missions?.length ? playerWorkspace.missions.map((item) => <article className="workspace-item mission-player-card" key={item.player_mission_id}>
-                          <div className="mission-card-heading"><strong>{item.mission_code} · {item.title}</strong><span className={`mission-status status-${item.status}`}>{({ locked: 'Đang khóa', available: 'Có thể nhận', in_progress: 'Đang thực hiện', submitted: 'Đã gửi', completed: 'Đã hoàn thành', failed: 'Chưa đạt' } as Record<string, string>)[item.status] ?? item.status}</span></div>
-                          <p>{item.description}</p>
-                          <small>Hồi {item.act} · {item.mission_type} · Điểm tối đa: {item.max_points}</small>
-                          {item.status === 'available' && <button className="secondary-button mission-action" disabled={busy} onClick={() => handlePlayerMissionAction(item.player_mission_id, 'in_progress')}>Nhận nhiệm vụ</button>}
+                      <section className="workspace-section mission-board" id="player-missions">
+                        <div className="mission-board-heading"><div><p className="eyebrow">NHIỆM VỤ ĐANG MỞ</p><h4>Việc cần giải quyết</h4></div><span className="mission-order-note">Cá nhân trước · Nhiệm vụ chung sau</span></div>
+                        {playerWorkspace.missions?.length ? playerWorkspace.missions.map((item) => <article className="workspace-item mission-player-card mission-single-card" key={item.player_mission_id}>
+                          <div className="mission-card-heading"><span className="mission-index">HỒI {item.act} · {item.mission_type}</span><span className={`mission-status status-${item.status}`}>{item.status === 'in_progress' ? 'ĐANG GIẢI' : 'NHIỆM VỤ MỚI'}</span></div>
+                          <h3>{item.title}</h3>
+                          <p className="mission-prompt">{item.description}</p>
+                          <small className="mission-points">Thưởng tối đa: {item.max_points} điểm</small>
+                          {item.status === 'available' && <button className="secondary-button mission-action" disabled={busy} onClick={() => handlePlayerMissionAction(item.player_mission_id, 'in_progress')}>Mở nhiệm vụ</button>}
                           {item.status === 'in_progress' && <>
-                            <p className="mission-attempt-counter">Lượt nộp: {item.attempt_count ?? 0}/3 · Sai lần thứ ba sẽ khóa nhiệm vụ và nhận 0 điểm.</p>
-                            <div className="mission-evidence-picker"><strong>Chọn vật chứng dùng để lập luận</strong>
-                              {playerWorkspace.evidence.map((evidence) => {
-                                const selected = (missionEvidenceSelections[item.player_mission_id] ?? []).includes(evidence.evidence_code);
-                                return <label className={`mission-evidence-option ${selected ? 'selected' : ''}`} key={evidence.id}>
-                                  <input type="checkbox" checked={selected} disabled={busy} onChange={(event) => setMissionEvidenceSelections((old) => {
-                                    const current = old[item.player_mission_id] ?? [];
-                                    return { ...old, [item.player_mission_id]: event.target.checked ? [...current,evidence.evidence_code] : current.filter((code) => code !== evidence.evidence_code) };
-                                  })}/>
-                                  <span><b>{evidence.evidence_code}</b> · {evidence.title}</span>
-                                </label>;
-                              })}
-                              {playerWorkspace.witness_statements.map((statement) => {
-                                const selected = (missionEvidenceSelections[item.player_mission_id] ?? []).includes(statement.code);
-                                return <label className={`mission-evidence-option ${selected ? 'selected' : ''}`} key={statement.id}>
-                                  <input type="checkbox" checked={selected} disabled={busy} onChange={(event) => setMissionEvidenceSelections((old) => {
-                                    const current = old[item.player_mission_id] ?? [];
-                                    return { ...old, [item.player_mission_id]: event.target.checked ? [...current,statement.code] : current.filter((code) => code !== statement.code) };
-                                  })}/>
-                                  <span><b>{statement.code}</b> · {statement.title} <small>(Lời khai)</small></span>
-                                </label>;
-                              })}
+                            <p className="mission-attempt-counter">Đã nộp {item.attempt_count ?? 0}/2 lần · Còn {Math.max(0,2-(item.attempt_count ?? 0))} lần. Lần nộp thứ ba sẽ khóa nhiệm vụ và nhận 0 điểm.</p>
+                            <div className="mission-answer-options" role="group" aria-label="Chọn đáp án">
+                              {(item.answer_options ?? []).map((option) => <button type="button" key={option.id}
+                                className={`mission-answer-option ${missionAnswerSelections[item.player_mission_id] === option.id ? 'selected' : ''}`}
+                                disabled={busy} aria-pressed={missionAnswerSelections[item.player_mission_id] === option.id}
+                                onClick={() => setMissionAnswerSelections((old) => ({ ...old, [item.player_mission_id]: option.id }))}>
+                                <span className="answer-radio">{missionAnswerSelections[item.player_mission_id] === option.id ? '●' : '○'}</span><span>{option.label}</span>
+                              </button>)}
                             </div>
-                            <button className="primary-button mission-action" disabled={busy || !(missionEvidenceSelections[item.player_mission_id]?.length)} onClick={() => handleSubmitMission(item.player_mission_id)}>Nộp lời giải ({missionEvidenceSelections[item.player_mission_id]?.length ?? 0} vật chứng)</button>
+                            <button className="primary-button mission-action" disabled={busy || !missionAnswerSelections[item.player_mission_id]} onClick={() => handleSubmitMission(item.player_mission_id)}>Nộp đáp án</button>
                           </>}
-                          {(item.status === 'completed' || item.status === 'failed') && <p className="mission-award">{item.status === 'completed' ? 'Đã chấm đạt' : 'Đã khóa sau 3 lần nộp'} · Điểm: {item.awarded_points}/{item.max_points} · Lượt đã dùng: {item.attempt_count ?? 0}/3</p>}
-                        </article>) : <p className="muted">Chưa có nhiệm vụ.</p>}
+                          {(item.status === 'completed' || item.status === 'failed') && <p className="mission-award">{item.status === 'completed' ? 'Đã hoàn thành' : 'Đã khóa'} · {item.awarded_points}/{item.max_points} điểm</p>}
+                        </article>) : <div className="mission-empty-state"><strong>Chưa có nhiệm vụ mới.</strong><p>Hoàn thành nhiệm vụ cá nhân để mở nhiệm vụ tiếp theo. Nhiệm vụ chung chỉ xuất hiện sau cùng.</p></div>}
                       </section>
                       <section className="workspace-section private-dossier verdict-panel">
                         <p className="eyebrow">LẬP LUẬN CUỐI VÁN</p>

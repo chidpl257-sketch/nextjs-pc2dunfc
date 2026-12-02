@@ -168,3 +168,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 .verdict-panel select{width:100%;border:1px solid #6b5147;background:#100d0e;color:#f4eadc;border-radius:8px;padding:12px;font:inherit;font-size:13px}
 .verdict-panel select:focus{outline:2px solid #b18d58;outline-offset:1px}
+
+.act-vote-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0;padding:15px 17px;border:1px solid #80633e;border-radius:10px;background:#241c18}
+.act-vote-panel strong{color:#e8c995;font:600 15px Georgia,serif}
+.act-vote-panel .muted{margin:5px 0 0;font-size:12px}
+@media(max-width:680px){.act-vote-panel{align-items:stretch;flex-direction:column}.act-vote-panel button{width:100%}}

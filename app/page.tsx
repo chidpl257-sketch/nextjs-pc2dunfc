@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { createClient } from '../lib/supabase/client';
 import { GmDashboard } from './components/gm-dashboard';
+import { PlayerStory } from './components/player-story';
 
 type RoomActionResult = {
   room_id: string;
@@ -547,6 +548,7 @@ export default function Home() {
                 </>
               ) : (lobby.status === 'active' || lobby.status === 'finished') ? (
                 <div className="player-waiting player-workspace">
+                  <PlayerStory act={playerWorkspace?.current_act ?? lobby.current_act} onJump={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
                   {loadingPlayerWorkspace && !playerWorkspace ? <div className="lobby-loading"><span className="spinner" /> Đang mở hồ sơ riêng…</div> : playerWorkspace ? (
                     <>
                       <p className="eyebrow">HỒ SƠ CÁ NHÂN · HỒI {playerWorkspace.current_act}</p>
@@ -557,14 +559,14 @@ export default function Home() {
                       </section>
                       <section className="workspace-section private-dossier"><h4>Mục tiêu riêng</h4><p>{playerWorkspace.profile.private_profile?.goal}</p><h4>Bí mật nhân vật</h4><p>{playerWorkspace.profile.private_profile?.secret}</p></section>
                       <div className="workspace-grid">
-                        <section className="workspace-section"><h4>Vật chứng ({playerWorkspace.evidence?.length ?? 0})</h4>
-                          {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <article className="workspace-item" key={item.id}><strong>{item.evidence_code} · {item.title}</strong><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}</article>) : <p className="muted">Chưa nhận được vật chứng.</p>}
+                        <section className="workspace-section" id="player-evidence"><h4>Vật chứng ({playerWorkspace.evidence?.length ?? 0})</h4>
+                          {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <details className="workspace-item clue-accordion" key={item.id}><summary><strong>{item.evidence_code} · {item.title}</strong><span>Mở manh mối ▾</span></summary><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}</details>) : <p className="muted">Chưa nhận được vật chứng.</p>}
                         </section>
-                        <section className="workspace-section"><h4>Lời khai ({playerWorkspace.witness_statements?.length ?? 0})</h4>
-                          {playerWorkspace.witness_statements?.length ? playerWorkspace.witness_statements.map((item) => <article className="workspace-item" key={item.id}><strong>{item.code} · {item.title}</strong><small>{item.speaker} · {item.speaker_role} · {item.time}</small><p>{item.text}</p></article>) : <p className="muted">Chưa có lời khai.</p>}
+                        <section className="workspace-section" id="player-witnesses"><h4>Lời khai ({playerWorkspace.witness_statements?.length ?? 0})</h4>
+                          {playerWorkspace.witness_statements?.length ? playerWorkspace.witness_statements.map((item) => <details className="workspace-item clue-accordion" key={item.id}><summary><strong>{item.code} · {item.title}</strong><span>Đọc lời khai ▾</span></summary><small>{item.speaker} · {item.speaker_role} · {item.time}</small><p>{item.text}</p></details>) : <p className="muted">Chưa có lời khai.</p>}
                         </section>
                       </div>
-                      <section className="workspace-section"><h4>Nhiệm vụ ({playerWorkspace.missions?.length ?? 0})</h4>
+                      <section className="workspace-section" id="player-missions"><h4>Nhiệm vụ ({playerWorkspace.missions?.length ?? 0})</h4>
                         {playerWorkspace.missions?.length ? playerWorkspace.missions.map((item) => <article className="workspace-item mission-player-card" key={item.player_mission_id}>
                           <div className="mission-card-heading"><strong>{item.mission_code} · {item.title}</strong><span className={`mission-status status-${item.status}`}>{({ locked: 'Đang khóa', available: 'Có thể nhận', in_progress: 'Đang thực hiện', submitted: 'Chờ GM duyệt', completed: 'Đã hoàn thành', failed: 'Chưa đạt' } as Record<string, string>)[item.status] ?? item.status}</span></div>
                           <p>{item.description}</p>

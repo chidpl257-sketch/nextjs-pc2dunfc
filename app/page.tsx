@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { createClient } from '../lib/supabase/client';
+import { GmDashboard } from './components/gm-dashboard';
 
 type RoomActionResult = {
   room_id: string;
@@ -440,12 +441,13 @@ export default function Home() {
                   <div>
                     <p className="eyebrow">BẢNG ĐIỀU KHIỂN QUẢN TRÒ</p>
                     <h3>{lobby.status === 'lobby' ? 'Mọi người đã sẵn sàng?' : 'Game đã được bắt đầu'}</h3>
-                    <p className="muted">Bắt đầu sẽ khóa việc tham gia mới bằng mã phòng. Các công cụ điều khiển từng chặng sẽ được bổ sung ở phần tiếp theo.</p>
+                    <p className="muted">Bắt đầu sẽ kiểm tra đủ bốn nhân vật, khởi tạo Hồi 1 và mở bảng điều khiển quản trò.</p>
                   </div>
                   <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby' || lobby.members.filter((m) => m.role === 'player').length !== 4 || lobby.members.filter((m) => m.role === 'player' && m.character_key).length !== 4 || new Set(lobby.members.filter((m) => m.role === 'player').map((m) => m.character_key)).size !== 4}>
                     {busy ? 'Đang xử lý…' : lobby.status === 'lobby' ? 'Bắt đầu Gia Phả Máu' : 'Đã bắt đầu'}
                   </button>
                 </div>
+                {lobby.status === 'active' && <GmDashboard supabase={supabase} roomId={lobby.room_id} />}
               ) : lobby.status === 'active' ? (
                 <div className="player-waiting player-workspace">
                   {loadingPlayerWorkspace && !playerWorkspace ? <div className="lobby-loading"><span className="spinner" /> Đang mở hồ sơ riêng…</div> : playerWorkspace ? (

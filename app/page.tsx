@@ -445,9 +445,9 @@ export default function Home() {
       if (workspaceError) throw workspaceError;
       setPlayerWorkspace(workspace as PlayerWorkspace);
       setMessage(result.correct
-        ? `Đúng! Nhận ${result.awarded_points} điểm. Nhiệm vụ đã khóa.`
+        ? `Đúng! Nhận ${result.awarded_points} điểm. Đã mở bước tiếp theo.`
         : result.locked
-          ? 'Đã nộp lần thứ ba. Nhiệm vụ khóa và nhận 0 điểm.'
+          ? 'Đây là lần nộp thứ ba. Nhiệm vụ khóa và nhận 0 điểm.'
           : `Chưa chính xác. Đã dùng ${result.attempts_used}/2 lượt, còn ${result.attempts_remaining} lượt.`);
       if (result.correct || result.locked) {
         setMissionAnswerSelections((old) => { const next = { ...old }; delete next[playerMissionId]; return next; });

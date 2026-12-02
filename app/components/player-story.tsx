@@ -37,6 +37,14 @@ export function PlayerStory({act,onJump,decisions,onDecision,busy}:{act:number;o
     <div className="story-topline"><span className="eyebrow">HỒ SƠ VỤ ÁN · HỒI {act}/5</span><span className="story-chip">ĐANG ĐIỀU TRA</span></div>
     <h2>{chapter.title}</h2>
     <div className={`story-scene-image act-${Math.min(5,Math.max(1,act))}`} role="img" aria-label={chapter.title}><span>{['Đêm ở Dinh Bạch Tùng','Những hồ sơ không khớp','Dưới nền nhà cũ','Bức ảnh bị xé','Gia phả bị xóa'][Math.min(5,Math.max(1,act))-1]}</span></div>
+    <div className="estate-floorplan" aria-label="Sơ đồ khu vực điều tra">
+      <div className="floorplan-heading"><span>SƠ ĐỒ KHU VỰC ĐIỀU TRA</span><small>DINH BẠCH TÙNG · KHÔNG THEO TỈ LỆ</small></div>
+      <div className="floorplan-grid">
+        <div className="floor-room room-ancestral">Nhà thờ tổ</div><div className="floor-room room-main">Nhà chính</div><div className="floor-room room-archive">Phòng lưu trữ</div>
+        <div className="floor-room room-kitchen">Nhà bếp</div><div className="floor-room room-courtyard">Sân trong</div><div className="floor-room room-annex">Nhà phụ</div>
+      </div>
+      <p>Điểm điều tra trọng tâm: <strong>{['Phòng lưu trữ','Phòng hồ sơ hộ tịch','Nhà phụ Việt Quang','Nhà cũ của Ngọc Hòa','Nhà thờ tổ'][Math.min(5,Math.max(1,act))-1]}</strong></p>
+    </div>
     <div className="story-tabs"><button className={tab==='story'?'active':''} onClick={()=>setTab('story')}>Cốt truyện</button><button className={tab==='how'?'active':''} onClick={()=>setTab('how')}>Tôi phải làm gì?</button></div>
     {tab==='story'?<div className="story-copy"><p>{chapter.intro}</p><blockquote>{chapter.scene}</blockquote><strong>Mục tiêu hồi này</strong><p>{chapter.goal}</p></div>:<div className="story-steps"><p className="muted">Bốn người tự điều tra và tự thống nhất kết luận. Không có quản trò đứng ngoài cuộc.</p>{chapter.steps.map((step,i)=><div className="story-step" key={step}><span>{i+1}</span><p>{step}</p></div>)}<div className="story-shortcuts"><button onClick={()=>onJump('player-missions')}>Đi tới nhiệm vụ</button><button onClick={()=>onJump('player-evidence')}>Xem vật chứng</button><button onClick={()=>onJump('player-witnesses')}>Xem lời khai</button></div></div>}
     {decision&&<section className="story-decision"><p className="eyebrow">QUYẾT ĐỊNH CỦA CẢ NHÓM · HỒI {act}</p><h3>{resolved?'Lựa chọn đã được chốt':decision.question}</h3><p>{decision.context}</p>

@@ -84,3 +84,25 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .workspace-item p{margin:6px 0 0;font-size:12px}
 .player-workspace{display:block}
 @media(max-width:680px){.workspace-grid{grid-template-columns:1fr}.character-select{width:100%}}
+
+
+.gm-dashboard{margin-top:18px;padding:18px;border:1px solid #73563d;border-radius:12px;background:#171214}
+.gm-dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gm-dashboard-heading h3{margin:4px 0 6px}
+.gm-timer{display:grid;gap:5px;min-width:100px;text-align:center;padding:12px;border:1px solid #80633e;border-radius:10px;background:#241c18}
+.gm-timer span{font-size:9px;letter-spacing:.15em;color:#c6a46a}
+.gm-timer strong{font:600 25px Georgia,serif;color:#e8c995}
+.gm-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.gm-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gm-button-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gm-button-row button{flex:1;min-width:130px}
+.gm-assignment-grid{display:grid;grid-template-columns:1.2fr 1fr auto;gap:10px;align-items:end}
+.gm-assignment-grid label{min-width:0}
+.gm-assignment-grid select,.gm-assignment-grid input{width:100%;border:1px solid #5a4143;background:#100d0e;color:#f4eadc;border-radius:8px;padding:10px;font:inherit;font-size:12px}
+.gm-content-row{padding:10px 0;border-top:1px solid #3b2b2e}
+.gm-content-row summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;color:#e8d8c4;font-size:12px}
+.gm-content-row summary span{color:#b99d7e;font-size:10px;text-align:right}
+.gm-content-row p{white-space:pre-wrap;overflow-wrap:anywhere;color:#d2c4b4;font-size:12px;line-height:1.6}
+.gm-content-row small{color:#b99d7e;font-size:10px}
+.gm-dashboard details[open] summary{margin-bottom:8px}
+@media(max-width:680px){.gm-dashboard-heading{align-items:stretch;flex-direction:column}.gm-stat-grid{grid-template-columns:repeat(2,1fr)}.gm-action-grid{grid-template-columns:1fr}.gm-assignment-grid{grid-template-columns:1fr}.gm-button-row{flex-direction:column}.gm-button-row button{width:100%}.gm-content-row summary{align-items:flex-start;flex-direction:column}.gm-content-row summary span{text-align:left}}

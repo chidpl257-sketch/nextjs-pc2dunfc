@@ -437,6 +437,7 @@ export default function Home() {
                 {lobby.members.length === 0 && <p className="muted">Chưa có thành viên nào trong phòng.</p>}
               </div>
               {lobby.my_role === 'gm' ? (
+                <>
                 <div className="gm-controls">
                   <div>
                     <p className="eyebrow">BẢNG ĐIỀU KHIỂN QUẢN TRÒ</p>
@@ -448,6 +449,7 @@ export default function Home() {
                   </button>
                 </div>
                 {lobby.status === 'active' && <GmDashboard supabase={supabase} roomId={lobby.room_id} />}
+                </>
               ) : lobby.status === 'active' ? (
                 <div className="player-waiting player-workspace">
                   {loadingPlayerWorkspace && !playerWorkspace ? <div className="lobby-loading"><span className="spinner" /> Đang mở hồ sơ riêng…</div> : playerWorkspace ? (

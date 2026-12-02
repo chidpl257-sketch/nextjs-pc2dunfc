@@ -680,6 +680,16 @@ export default function Home() {
                                   <span><b>{evidence.evidence_code}</b> · {evidence.title}</span>
                                 </label>;
                               })}
+                              {playerWorkspace.witness_statements.map((statement) => {
+                                const selected = (missionEvidenceSelections[item.player_mission_id] ?? []).includes(statement.code);
+                                return <label className={`mission-evidence-option ${selected ? 'selected' : ''}`} key={statement.id}>
+                                  <input type="checkbox" checked={selected} disabled={busy} onChange={(event) => setMissionEvidenceSelections((old) => {
+                                    const current = old[item.player_mission_id] ?? [];
+                                    return { ...old, [item.player_mission_id]: event.target.checked ? [...current,statement.code] : current.filter((code) => code !== statement.code) };
+                                  })}/>
+                                  <span><b>{statement.code}</b> · {statement.title} <small>(Lời khai)</small></span>
+                                </label>;
+                              })}
                             </div>
                             <button className="primary-button mission-action" disabled={busy || !(missionEvidenceSelections[item.player_mission_id]?.length)} onClick={() => handleSubmitMission(item.player_mission_id)}>Nộp lời giải ({missionEvidenceSelections[item.player_mission_id]?.length ?? 0} vật chứng)</button>
                           </>}

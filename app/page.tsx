@@ -14,8 +14,11 @@ type LobbyMember = {
   id: string;
   display_name: string;
   role: 'gm' | 'player';
+  character_key: string | null;
   joined_at: string;
 };
+
+const CHARACTER_LABELS: Record<string, string> = { minh: 'Nguyễn Hoàng Minh', an: 'Hoàng An', diep: 'Trần Ngọc Diệp', chau: 'Bảo Châu' };
 
 type LobbyData = {
   room_id: string;
@@ -92,7 +95,7 @@ export default function Home() {
           .maybeSingle(),
         supabase
           .from('room_members')
-          .select('id, display_name, role, joined_at')
+          .select('id, display_name, role, character_key, joined_at')
           .eq('room_id', activeRoomId)
           .order('joined_at', { ascending: true }),
       ]);
@@ -232,6 +235,25 @@ export default function Home() {
       setMessage('Tham gia phòng thành công. Đang mở phòng chờ.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Không thể tham gia phòng.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleChooseCharacter(memberId: string, characterKey: string) {
+    if (!lobby || lobby.status !== 'lobby' || !characterKey) return;
+    setBusy(true);
+    setMessage('');
+    setErrorMessage('');
+    try {
+      const isOwnChoice = memberId === lobby.my_member_id;
+      const result = isOwnChoice
+        ? await supabase.rpc('select_own_character', { p_room_id: lobby.room_id, p_character_key: characterKey })
+        : await supabase.rpc('assign_room_character', { p_room_id: lobby.room_id, p_member_id: memberId, p_character_key: characterKey });
+      if (result.error) throw result.error;
+      setMessage('Đã cập nhật nhân vật. Danh sách phòng sẽ đồng bộ trong vài giây.');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Không thể chọn nhân vật.');
     } finally {
       setBusy(false);
     }

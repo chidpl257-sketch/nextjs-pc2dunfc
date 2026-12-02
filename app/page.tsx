@@ -432,8 +432,8 @@ export default function Home() {
       setMessage(result.correct
         ? `Đúng! Nhận ${result.awarded_points} điểm. Nhiệm vụ đã khóa.`
         : result.locked
-          ? 'Đã hết 3 lần nộp. Nhiệm vụ khóa và nhận 0 điểm.'
-          : `Chưa chính xác. Đã dùng ${result.attempts_used}/3 lượt, còn ${result.attempts_remaining} lượt. Hãy đối chiếu lại chứng cứ.`);
+          ? 'Đã nộp lần thứ ba. Nhiệm vụ khóa và nhận 0 điểm.'
+          : `Chưa chính xác. Đã dùng ${result.attempts_used}/2 lượt, còn ${result.attempts_remaining} lượt.`);
       if (result.correct || result.locked) {
         setMissionAnswerSelections((old) => { const next = { ...old }; delete next[playerMissionId]; return next; });
       }
@@ -654,9 +654,11 @@ export default function Home() {
                       </section>
                       <section className="workspace-section private-dossier"><h4>Mục tiêu riêng</h4><p>{playerWorkspace.profile.private_profile?.goal}</p><h4>Bí mật nhân vật</h4><p>{playerWorkspace.profile.private_profile?.secret}</p></section>
                       <div className="workspace-grid">
-                        <section className="workspace-section evidence-library" id="player-evidence"><h4>Vật chứng ({playerWorkspace.evidence?.length ?? 0})</h4><p className="section-intro">Mỗi vật chứng là một mảnh ghép. Đừng nhầm thứ được nhìn thấy với điều đã được chứng minh.</p>
+                        <details className="workspace-section evidence-library" id="player-evidence">
+                          <summary className="evidence-library-summary"><span><strong>Kho vật chứng đã thu thập</strong><small>{playerWorkspace.evidence?.length ?? 0} tài liệu · Chỉ gồm hồ sơ đã được mở cho nhân vật này</small></span><span>Mở kho ▾</span></summary>
+                          <p className="section-intro">Đây là hồ sơ đã thu thập, không phải danh sách gợi ý đáp án. Vật chứng riêng chỉ chủ nhân nhìn thấy cho đến khi chủ động công khai.</p>
                           {playerWorkspace.evidence?.length ? playerWorkspace.evidence.map((item) => <details className="workspace-item clue-accordion evidence-card" key={item.id}><summary><span className="evidence-thumb"><i>{item.evidence_code.slice(0,1)}</i></span><span className="evidence-card-copy"><strong>{item.evidence_code} · {item.title}</strong><small>{item.visibility === 'assigned' ? (item.is_shared ? 'ĐÃ CÔNG KHAI CHO CẢ NHÓM' : 'VẬT CHỨNG RIÊNG · CHỈ BẠN THẤY') : 'VẬT CHỨNG CHUNG'} · HỒI {item.act}</small></span><span className="evidence-open">Mở ▾</span></summary><p>{item.content?.description ?? 'Chưa có mô tả.'}</p>{item.content?.location && <small>Địa điểm: {item.content.location}</small>}{item.visibility === 'assigned' && !item.is_shared && <button className="secondary-button reveal-evidence-button" disabled={busy} onClick={() => handleShareEvidence(item.id)}>Công khai vật chứng này cho nhóm</button>}</details>) : <p className="muted">Chưa nhận được vật chứng.</p>}
-                        </section>
+                        </details>
                         <section className="workspace-section witness-library" id="player-witnesses"><h4>Lời khai ({playerWorkspace.witness_statements?.length ?? 0})</h4><p className="section-intro">Lời khai có thể đúng một phần, sai một phần, hoặc bị giới hạn bởi điều người nói thực sự biết.</p>
                           {playerWorkspace.witness_statements?.length ? playerWorkspace.witness_statements.map((item) => <details className="workspace-item clue-accordion" key={item.id}><summary><strong>{item.code} · {item.title}</strong><span>Đọc lời khai ▾</span></summary><small>{item.speaker} · {item.speaker_role} · {item.time}</small><p>{item.text}</p></details>) : <p className="muted">Chưa có lời khai.</p>}
                         </section>

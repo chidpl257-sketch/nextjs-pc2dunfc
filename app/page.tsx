@@ -3,7 +3,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { createClient } from '../lib/supabase/client';
-import { GmDashboard } from './components/gm-dashboard';
 import { PlayerStory } from './components/player-story';
 
 type RoomActionResult = {
@@ -15,7 +14,7 @@ type RoomActionResult = {
 type LobbyMember = {
   id: string;
   display_name: string;
-  role: 'gm' | 'player';
+  role: 'player';
   character_key: string | null;
   joined_at: string;
 };
@@ -42,7 +41,7 @@ type LobbyData = {
   current_act: number;
   join_code: string;
   my_member_id: string;
-  my_role: 'gm' | 'player';
+  my_role: 'player';
   members: LobbyMember[];
 };
 
@@ -258,7 +257,7 @@ export default function Home() {
       }
       setActiveMemberId(result.member_id);
       setActiveRoomId(result.room_id);
-      setMessage('Tạo phòng thành công. Đang mở phòng chờ với quyền quản trò.');
+      setMessage('Tạo phòng thành công. Mày đã là người chơi số 1/4.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Không tạo được phòng.');
     } finally {
@@ -318,16 +317,15 @@ export default function Home() {
   }
 
   async function handleStartRoom() {
-    if (!lobby || lobby.my_role !== 'gm' || !session) return;
+    if (!lobby || lobby.my_role !== 'player' || !session) return;
     setBusy(true);
     setMessage('');
     setErrorMessage('');
     try {
-      // Atomic server-side start validates three unique characters, seeds room content,
-      // creates player progress, activates Act 1 and releases its starting material.
+      // Server-side start validates four unique characters and releases Act 1.
       const { error } = await supabase.rpc('start_room', { p_room_id: lobby.room_id });
       if (error) throw error;
-      setMessage('Đã bắt đầu Gia Phả Máu. Hồi 1 và hồ sơ riêng đã được mở cho từng người chơi.');
+      setMessage('Gia Phả Máu bắt đầu. Hồi 1 và hồ sơ riêng đã được mở cho cả bốn người.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Không thể bắt đầu game.');
     } finally {
@@ -350,7 +348,7 @@ export default function Home() {
       const { data, error: workspaceError } = await supabase.rpc('get_my_player_workspace', { p_room_id: lobby.room_id });
       if (workspaceError) throw workspaceError;
       setPlayerWorkspace(data as PlayerWorkspace);
-      setMessage(nextStatus === 'in_progress' ? 'Đã nhận nhiệm vụ và bắt đầu thực hiện.' : 'Đã gửi nhiệm vụ để GM xác nhận.');
+      setMessage(nextStatus === 'in_progress' ? 'Đã nhận nhiệm vụ và bắt đầu thực hiện.' : 'Đã gửi nhiệm vụ. Kết quả sẽ được hệ thống ghi nhận.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Không thể cập nhật nhiệm vụ.');
     } finally {
@@ -466,7 +464,7 @@ export default function Home() {
             <label>Mật khẩu<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={6} required placeholder="Ít nhất 6 ký tự" /></label>
             <button className="primary-button" type="submit" disabled={busy}>{busy ? 'Đang xử lý…' : mode === 'signin' ? 'Đăng nhập' : 'Tạo tài khoản'}</button>
           </form>
-          <p className="note">Mỗi quản trò/người chơi dùng một tài khoản riêng. Nếu đăng ký yêu cầu xác nhận email, hãy mở email xác nhận trước khi đăng nhập.</p>
+          <p className="note">Mỗi người chơi dùng một tài khoản riêng. Nếu đăng ký yêu cầu xác nhận email, hãy mở email xác nhận trước khi đăng nhập.</p>
         </section>
       ) : activeRoomId ? (
         <section className="panel lobby-panel">
@@ -493,7 +491,7 @@ export default function Home() {
               </div>
 
               <div className="lobby-meta-grid">
-                <div className="meta-card"><span>Vai trò của mày</span><strong>{lobby.my_role === 'gm' ? 'QUẢN TRÒ (GM)' : 'NGƯỜI CHƠI'}</strong></div>
+                <div className="meta-card"><span>Vai trò của mày</span><strong>NGƯỜI CHƠI</strong></div>
                 <div className="meta-card"><span>Trạng thái phòng</span><strong>{lobby.status === 'lobby' ? 'ĐANG CHỜ' : lobby.status === 'active' ? 'ĐANG CHƠI' : lobby.status === 'paused' ? 'TẠM DỪNG' : 'ĐÃ KẾT THÚC'}</strong></div>
                 <div className="meta-card"><span>Chặng hiện tại</span><strong>{lobby.current_act}/5</strong></div>
               </div>
@@ -508,7 +506,7 @@ export default function Home() {
 
               <div className="roster-list">
                 {lobby.members.map((member) => {
-                  const canChoose = lobby.status === 'lobby' && member.role === 'player' && (member.id === lobby.my_member_id || lobby.my_role === 'gm');
+                  const canChoose = lobby.status === 'lobby' && member.id === lobby.my_member_id;
                   const occupied = lobby.members.filter((other) => other.id !== member.id && other.character_key).map((other) => other.character_key as string);
                   return (
                     <div className="roster-row" key={member.id}>
@@ -526,25 +524,25 @@ export default function Home() {
                           </select>
                         )}
                       </div>
-                      <span className={'role-pill ' + (member.role === 'gm' ? 'gm-pill' : '')}>{member.role === 'gm' ? 'QUẢN TRÒ' : 'NGƯỜI CHƠI'}</span>
+                      <span className={'role-pill}>NGƯỜI CHƠI</span>
                     </div>
                   );
                 })}
                 {lobby.members.length === 0 && <p className="muted">Chưa có thành viên nào trong phòng.</p>}
               </div>
-              {lobby.my_role === 'gm' ? (
+              {lobby.my_role === 'player' ? (
                 <>
                 <div className="gm-controls">
                   <div>
                     <p className="eyebrow">BẢNG ĐIỀU KHIỂN QUẢN TRÒ</p>
                     <h3>{lobby.status === 'lobby' ? 'Mọi người đã sẵn sàng?' : 'Game đã được bắt đầu'}</h3>
-                    <p className="muted">Bắt đầu yêu cầu đúng 3 người chơi, mỗi người chọn một nhân vật khác nhau. Hồi 1 sẽ được khởi tạo sau đó.</p>
+                    <p className="muted">Cần đủ 4 người, mỗi người chọn một nhân vật khác nhau. Game tự vận hành, không cần quản trò.</p>
                   </div>
-                  <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby' || lobby.members.filter((m) => m.role === 'player').length !== 3 || lobby.members.filter((m) => m.role === 'player' && m.character_key).length !== 3 || new Set(lobby.members.filter((m) => m.role === 'player').map((m) => m.character_key)).size !== 3}>
+                  <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby' || lobby.members.filter((m) => m.role === 'player').length !== 4 || lobby.members.filter((m) => m.role === 'player' && m.character_key).length !== 4 || new Set(lobby.members.filter((m) => m.role === 'player').map((m) => m.character_key)).size !== 4}>
                     {busy ? 'Đang xử lý…' : lobby.status === 'lobby' ? 'Bắt đầu Gia Phả Máu' : 'Đã bắt đầu'}
                   </button>
                 </div>
-                {(lobby.status === 'active' || lobby.status === 'finished') && <GmDashboard supabase={supabase} roomId={lobby.room_id} />}
+                
                 </>
               ) : (lobby.status === 'active' || lobby.status === 'finished') ? (
                 <div className="player-waiting player-workspace">

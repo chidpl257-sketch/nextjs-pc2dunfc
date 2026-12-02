@@ -159,3 +159,9 @@ revoke all on table public.evidence from anon, authenticated;
 revoke all on table public.missions from anon, authenticated;
 grant all on table public.evidence to service_role;
 grant all on table public.missions to service_role;
+
+-- Room creation/joining are intentional authenticated RPC entry points only.
+revoke all on function public.create_room(text, text) from public, anon;
+revoke all on function public.join_room(text, text) from public, anon;
+grant execute on function public.create_room(text, text) to authenticated;
+grant execute on function public.join_room(text, text) to authenticated;

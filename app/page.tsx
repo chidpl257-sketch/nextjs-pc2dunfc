@@ -33,6 +33,7 @@ type PlayerWorkspace = {
   witness_statements: Array<{ id: string; code: string; title: string; speaker: string; speaker_role: string; time?: string; text: string }>;
   missions: Array<{ id: string; mission_code: string; title: string; act: number; mission_type: string; description: string; status: string; awarded_points: number }>;
 };
+type PlayerVerdict = { answers: Record<string, string>; submitted_at: string; locked: boolean };
 type LobbyData = {
   room_id: string;
   title: string;
@@ -70,6 +71,8 @@ export default function Home() {
   const [loadingLobby, setLoadingLobby] = useState(false);
   const [playerWorkspace, setPlayerWorkspace] = useState<PlayerWorkspace | null>(null);
   const [loadingPlayerWorkspace, setLoadingPlayerWorkspace] = useState(false);
+  const [playerVerdict, setPlayerVerdict] = useState<PlayerVerdict | null>(null);
+  const [verdictDraft, setVerdictDraft] = useState({ suspect: '', motive: '', method: '', evidence: '', unresolved: '' });
 
   useEffect(() => {
     let alive = true;
@@ -315,6 +318,27 @@ export default function Home() {
     }
   }
 
+  async function handleSubmitVerdict() {
+    if (!lobby || lobby.my_role !== 'player') return;
+    setBusy(true);
+    setMessage('');
+    setErrorMessage('');
+    try {
+      const answers = { ...verdictDraft };
+      const { error } = await supabase.rpc('submit_final_verdict', {
+        p_room_id: lobby.room_id,
+        p_answers: answers,
+      });
+      if (error) throw error;
+      setPlayerVerdict({ answers, submitted_at: new Date().toISOString(), locked: false });
+      setMessage('Đã nộp kết luận cuối. Mày vẫn có thể chỉnh sửa cho đến khi GM khóa bài.');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Không thể nộp kết luận.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSignOut() {
     setBusy(true);
     setMessage('');
@@ -336,6 +360,33 @@ export default function Home() {
       setMessage(`Mã phòng: ${lobby.join_code}`);
     }
   }
+
+  useEffect(() => {
+    if (!lobby || lobby.my_role !== 'player' || lobby.status !== 'active' && lobby.status !== 'finished') {
+      setPlayerVerdict(null);
+      setVerdictDraft({ suspect: '', motive: '', method: '', evidence: '', unresolved: '' });
+      return;
+    }
+    let alive = true;
+    supabase.from('final_verdicts')
+      .select('answers, submitted_at, locked')
+      .eq('room_id', lobby.room_id)
+      .eq('member_id', lobby.my_member_id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!alive || error || !data) return;
+        const answers = data.answers as Record<string, string>;
+        setPlayerVerdict({ answers, submitted_at: data.submitted_at, locked: data.locked });
+        setVerdictDraft({
+          suspect: answers.suspect ?? '',
+          motive: answers.motive ?? '',
+          method: answers.method ?? '',
+          evidence: answers.evidence ?? '',
+          unresolved: answers.unresolved ?? '',
+        });
+      });
+    return () => { alive = false; };
+  }, [lobby?.room_id, lobby?.my_member_id, lobby?.my_role, lobby?.status, supabase]);
 
   if (loadingSession) {
     return (
@@ -471,6 +522,34 @@ export default function Home() {
                       </div>
                       <section className="workspace-section"><h4>Nhiệm vụ ({playerWorkspace.missions?.length ?? 0})</h4>
                         {playerWorkspace.missions?.length ? playerWorkspace.missions.map((item) => <article className="workspace-item" key={item.id}><strong>{item.mission_code} · {item.title}</strong><p>{item.description}</p><small>Hồi {item.act} · {item.mission_type} · {item.status}</small></article>) : <p className="muted">Chưa có nhiệm vụ.</p>}
+                      </section>
+                      <section className="workspace-section private-dossier verdict-panel">
+                        <p className="eyebrow">LẬP LUẬN CUỐI VÁN</p>
+                        <h4>Kết luận điều tra</h4>
+                        {playerWorkspace.current_act >= 5 || lobby.status === 'finished' ? (
+                          <>
+                            {playerVerdict?.locked && <p className="verdict-locked">Kết luận đã được GM khóa. Không thể chỉnh sửa.</p>}
+                            <label>Ai là người đứng sau sự việc?
+                              <textarea value={verdictDraft.suspect} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, suspect: e.target.value })} rows={2} placeholder="Nêu tên nhân vật hoặc những người liên quan…" />
+                            </label>
+                            <label>Động cơ là gì?
+                              <textarea value={verdictDraft.motive} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, motive: e.target.value })} rows={2} placeholder="Giải thích động cơ mà mày suy luận…" />
+                            </label>
+                            <label>Chuyện gì đã xảy ra, bằng cách nào?
+                              <textarea value={verdictDraft.method} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, method: e.target.value })} rows={3} placeholder="Mô tả diễn biến và cách thức…" />
+                            </label>
+                            <label>Vật chứng/lời khai nào chứng minh kết luận?
+                              <textarea value={verdictDraft.evidence} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, evidence: e.target.value })} rows={3} placeholder="Dẫn mã vật chứng, lời khai và mối liên hệ…" />
+                            </label>
+                            <label>Điểm nào vẫn chưa thể giải thích? (không bắt buộc)
+                              <textarea value={verdictDraft.unresolved} disabled={busy || playerVerdict?.locked} onChange={(e) => setVerdictDraft({ ...verdictDraft, unresolved: e.target.value })} rows={2} placeholder="Những nghi vấn còn bỏ ngỏ…" />
+                            </label>
+                            <div className="gm-button-row">
+                              <button className="primary-button" disabled={busy || playerVerdict?.locked || !verdictDraft.suspect.trim() || !verdictDraft.motive.trim() || !verdictDraft.method.trim() || !verdictDraft.evidence.trim()} onClick={handleSubmitVerdict}>{busy ? 'Đang nộp…' : playerVerdict ? 'Cập nhật kết luận' : 'Nộp kết luận cuối'}</button>
+                              {playerVerdict && <span className="muted">Đã nộp lúc {new Date(playerVerdict.submitted_at).toLocaleString('vi-VN')}</span>}
+                            </div>
+                          </>
+                        ) : <p className="muted">Kết luận cuối sẽ mở khi bước vào Hồi 5 hoặc sau khi GM kết thúc ván.</p>}
                       </section>
                     </>
                   ) : <p className="muted">Chưa tải được hồ sơ. Kiểm tra kết nối rồi tải lại trang.</p>}

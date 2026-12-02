@@ -177,9 +177,8 @@ export default function Home() {
       return;
     }
     let alive = true;
-    setLoadingWorkspace(true);
-    setWorkspaceError('');
-    supabase.rpc('get_my_player_workspace', { p_room_id: lobby.room_id }).then(({ data, error }) => {
+    const refreshWorkspace = async () => {
+      const { data, error } = await supabase.rpc('get_my_player_workspace', { p_room_id: lobby.room_id });
       if (!alive) return;
       if (error) {
         setWorkspaceError(error.message);
@@ -190,12 +189,16 @@ export default function Home() {
           setWorkspaceError('Thông tin hồ sơ không khớp với nhân vật đã chọn trong phòng.');
           setWorkspace(null);
         } else {
+          setWorkspaceError('');
           setWorkspace(result);
         }
       }
       setLoadingWorkspace(false);
-    });
-    return () => { alive = false; };
+    };
+    setLoadingWorkspace(true);
+    refreshWorkspace();
+    const timer = window.setInterval(refreshWorkspace, 4000);
+    return () => { alive = false; window.clearInterval(timer); };
   }, [lobby?.room_id, lobby?.my_role, lobby?.my_member_id, lobby?.status, myCharacterKey, supabase]);
 
   async function handleAuth(event: FormEvent<HTMLFormElement>) {

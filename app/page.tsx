@@ -373,19 +373,31 @@ export default function Home() {
               </div>
 
               <div className="roster-list">
-                {lobby.members.map((member) => (
-                  <div className="roster-row" key={member.id}>
-                    <div className="avatar-mark">{member.display_name.slice(0, 1).toUpperCase()}</div>
-                    <div className="roster-person">
-                      <strong>{member.display_name}{member.id === lobby.my_member_id ? ' (mày)' : ''}</strong>
-                      <span>Hồ sơ nhân vật sẽ được phân riêng sau khi GM bắt đầu chuẩn bị ván chơi.</span>
+                {lobby.members.map((member) => {
+                  const canChoose = lobby.status === 'lobby' && member.role === 'player' && (member.id === lobby.my_member_id || lobby.my_role === 'gm');
+                  const occupied = lobby.members.filter((other) => other.id !== member.id && other.character_key).map((other) => other.character_key as string);
+                  return (
+                    <div className="roster-row" key={member.id}>
+                      <div className="avatar-mark">{member.display_name.slice(0, 1).toUpperCase()}</div>
+                      <div className="roster-person">
+                        <strong>{member.display_name}{member.id === lobby.my_member_id ? ' (mày)' : ''}</strong>
+                        <span>{member.character_key ? 'Nhân vật: ' + (CHARACTER_LABELS[member.character_key] ?? member.character_key) : 'Chưa chọn nhân vật'}</span>
+                        {canChoose && (
+                          <select className="character-select" value={member.character_key ?? ''} disabled={busy}
+                            onChange={(event) => handleChooseCharacter(member.id, event.target.value)}>
+                            <option value="">Chọn nhân vật</option>
+                            {Object.entries(CHARACTER_LABELS).map(([key, label]) => (
+                              <option key={key} value={key} disabled={occupied.includes(key)}>{label}{occupied.includes(key) ? ' · Đã chọn' : ''}</option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
+                      <span className={'role-pill ' + (member.role === 'gm' ? 'gm-pill' : '')}>{member.role === 'gm' ? 'QUẢN TRÒ' : 'NGƯỜI CHƠI'}</span>
                     </div>
-                    <span className={`role-pill ${member.role === 'gm' ? 'gm-pill' : ''}`}>{member.role === 'gm' ? 'QUẢN TRÒ' : 'NGƯỜI CHƠI'}</span>
-                  </div>
-                ))}
+                  );
+                })}
                 {lobby.members.length === 0 && <p className="muted">Chưa có thành viên nào trong phòng.</p>}
               </div>
-
               {lobby.my_role === 'gm' ? (
                 <div className="gm-controls">
                   <div>
@@ -393,7 +405,7 @@ export default function Home() {
                     <h3>{lobby.status === 'lobby' ? 'Mọi người đã sẵn sàng?' : 'Game đã được bắt đầu'}</h3>
                     <p className="muted">Bắt đầu sẽ khóa việc tham gia mới bằng mã phòng. Các công cụ điều khiển từng chặng sẽ được bổ sung ở phần tiếp theo.</p>
                   </div>
-                  <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby'}>
+                  <button className="primary-button start-button" onClick={handleStartRoom} disabled={busy || lobby.status !== 'lobby' || lobby.members.filter((m) => m.role === 'player').length !== 4 || lobby.members.filter((m) => m.role === 'player' && m.character_key).length !== 4 || new Set(lobby.members.filter((m) => m.role === 'player').map((m) => m.character_key)).size !== 4}>
                     {busy ? 'Đang xử lý…' : lobby.status === 'lobby' ? 'Bắt đầu Gia Phả Máu' : 'Đã bắt đầu'}
                   </button>
                 </div>

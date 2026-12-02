@@ -72,7 +72,7 @@ export default function Home() {
   const [playerWorkspace, setPlayerWorkspace] = useState<PlayerWorkspace | null>(null);
   const [loadingPlayerWorkspace, setLoadingPlayerWorkspace] = useState(false);
   const [playerVerdict, setPlayerVerdict] = useState<PlayerVerdict | null>(null);
-  const [storyDecisions, setStoryDecisions] = useState<{results:Array<{act:number;choice_key:string;vote_count:number;consequence:string}>;my_votes:Record<string,string>;counts:Record<string,Record<string,number>>}>({results:[],my_votes:{},counts:{}});
+  const [storyDecisions, setStoryDecisions] = useState<{results:Array<{act:number;choice_key:string;vote_count:number;consequence:string}>;my_votes:Record<string,string>;counts:Record<string,Record<string,number>>;branch_clues:Array<{act:number;title:string;text:string}>}>({results:[],my_votes:{},counts:{},branch_clues:[]});
   const [verdictDraft, setVerdictDraft] = useState({ suspect: '', motive: '', method: '', evidence: '', unresolved: '' });
 
   useEffect(() => {

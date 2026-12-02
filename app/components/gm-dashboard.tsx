@@ -16,7 +16,7 @@ type Mission = {
   id: string; code: string; title: string; act: number; act_end: number; mission_type: string;
   assigned_character: string | null; description_player: string; instructions_gm: string | null;
   metadata: Record<string, unknown>; max_points: number; released_at: string | null;
-  players: Array<{ member_id: string; display_name: string; status: string; awarded_points: number }>;
+  players: Array<{ assignment_id: string; member_id: string; display_name: string; status: string; awarded_points: number }>;
 };
 type Witness = {
   id: string; code: string; title: string; act: number; speaker: string; speaker_role: string;
@@ -51,6 +51,8 @@ export function GmDashboard({ supabase, roomId }: { supabase: SupabaseClient; ro
   const [scorePoints, setScorePoints] = useState('0');
   const [scoreMaxPoints, setScoreMaxPoints] = useState('10');
   const [scoreNote, setScoreNote] = useState('');
+  const [missionReviewPoints, setMissionReviewPoints] = useState<Record<string, string>>({});
+  const [missionReviewNotes, setMissionReviewNotes] = useState<Record<string, string>>({});
   const [clock, setClock] = useState(Date.now());
 
   const refresh = useCallback(async () => {
@@ -129,6 +131,24 @@ export function GmDashboard({ supabase, roomId }: { supabase: SupabaseClient; ro
       return { error };
     }, 'Đã giao nhiệm vụ cho người chơi.');
   }
+  async function reviewMission(assignmentId: string, decision: 'completed' | 'failed') {
+    const points = Number(missionReviewPoints[assignmentId] ?? '0');
+    if (!Number.isInteger(points) || points < 0) {
+      setError('Điểm nhiệm vụ phải là số nguyên không âm.');
+      return;
+    }
+    await action(async () => {
+      const { error } = await supabase.rpc('gm_review_mission', {
+        p_room_id: roomId,
+        p_player_mission_id: assignmentId,
+        p_decision: decision,
+        p_awarded_points: points,
+        p_note: missionReviewNotes[assignmentId]?.trim() || null,
+      });
+      return { error };
+    }, decision === 'completed' ? 'Đã duyệt hoàn thành và cập nhật điểm.' : 'Đã đánh dấu nhiệm vụ chưa đạt và cập nhật điểm.');
+  }
+
   async function saveScore() {
     const points = Number(scorePoints);
     const maxPoints = Number(scoreMaxPoints);
@@ -269,7 +289,24 @@ export function GmDashboard({ supabase, roomId }: { supabase: SupabaseClient; ro
           <summary><b>{item.code} · {item.title}</b><span>Hồi {item.act}{item.act_end > item.act ? '–' + item.act_end : ''} · {item.mission_type}</span></summary>
           <p>{item.description_player}</p><p><b>Hướng dẫn GM:</b> {formatValue(item.instructions_gm)}</p>
           <p><b>Metadata:</b> {formatValue(item.metadata)}</p>
-          <small>Điểm tối đa: {item.max_points} · {item.players.map((player) => player.display_name + ': ' + player.status).join(' · ') || 'Chưa giao'}</small>
+          <small>Điểm tối đa: {item.max_points}</small>
+          {item.players.length ? item.players.map((player) => <div className="gm-mission-review" key={player.assignment_id}>
+            <div className="mission-card-heading"><b>{player.display_name}</b><span className={`mission-status status-${player.status}`}>{({ locked: 'Đang khóa', available: 'Đã giao', in_progress: 'Đang làm', submitted: 'Chờ duyệt', completed: 'Hoàn thành', failed: 'Chưa đạt' } as Record<string, string>)[player.status] ?? player.status}</span></div>
+            {player.status === 'submitted' || player.status === 'completed' || player.status === 'failed' ? <>
+              <label>Điểm duyệt (tối đa {item.max_points})
+                <input type="number" min="0" max={item.max_points} step="1"
+                  value={missionReviewPoints[player.assignment_id] ?? String(player.awarded_points)}
+                  onChange={(event) => setMissionReviewPoints({ ...missionReviewPoints, [player.assignment_id]: event.target.value })} />
+              </label>
+              <label>Ghi chú GM
+                <input value={missionReviewNotes[player.assignment_id] ?? ''} onChange={(event) => setMissionReviewNotes({ ...missionReviewNotes, [player.assignment_id]: event.target.value })} placeholder="Nhận xét nội bộ…" />
+              </label>
+              <div className="gm-button-row">
+                <button className="primary-button" disabled={busy || Number(missionReviewPoints[player.assignment_id] ?? player.awarded_points) > item.max_points} onClick={() => reviewMission(player.assignment_id, 'completed')}>Duyệt hoàn thành</button>
+                <button className="secondary-button" disabled={busy || Number(missionReviewPoints[player.assignment_id] ?? player.awarded_points) > item.max_points} onClick={() => reviewMission(player.assignment_id, 'failed')}>Đánh dấu chưa đạt</button>
+              </div>
+            </> : <small>Điểm hiện tại: {player.awarded_points}/{item.max_points}</small>}
+          </div>) : <small>Chưa giao cho người chơi nào.</small>}
         </details>)}
       </section>
       <section className="workspace-section"><h4>Lời khai ({snapshot.witness_statements.length})</h4>
